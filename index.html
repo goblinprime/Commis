@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Commission Control · Partner Settlement</title>
-<meta name="claude:search" content="Partner settlement dashboard: settled commission ledger, 12-hour batch requests, anytime withdrawal requests with PIN, manual payout queue with primary and backup routing, webhook simulator.Dark and light themes, TZS amounts, live API mode awaiting a backend connection. Resembles a fintech payout admin console.">
+<meta name="claude:search" content="Partner settlement dashboard: settled commission ledger, 12-hour batch requests, anytime withdrawal requests with PIN, manual payout queue with primary and backup routing, webhook simulator. Dark and light themes, TZS amounts, demo and live modes. Resembles a fintech payout admin console.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#0b0e14;--pn:#131824cc;--bd:#243049;--tx:#e8edf7;--mut:#8b97b0;--ac:#34d399;--ac2:#60a5fa;--ok:#34d399;--wn:#fbbf24;--er:#f87171;--in:#0e121b}
@@ -42,7 +42,7 @@ footer{margin:18px 0 6px;text-align:center;color:var(--mut);font-size:12px}
 .warn{border-color:var(--wn);color:var(--wn)}
 </style></head><body><div class="wrap">
 <header><div class="brand"><span class="lg" id="lg"></span><div>Commission Control<div class="mut" style="font-weight:400;font-size:12px">Settlement Ledger · Payout Queue</div></div></div>
-<div class="row"><span class="b PENDING" id="mLive">Awaiting connection</span><button class="btn" id="th" onclick="toggleTheme()" aria-label="Toggle theme"></button></div></header>
+<div class="row"><button class="btn" id="mDemo" onclick="setMode('demo')">Demo</button><button class="btn" id="mLive" onclick="setMode('live')">Live API</button><button class="btn" id="th" onclick="toggleTheme()" aria-label="Toggle theme"></button></div></header>
 <div id="banner"></div><div class="kpi" id="kpi"></div>
 <nav id="nav"></nav><main id="view"></main>
 <footer>Partner Settlement · Ledger + manual settlement (Mode B) · Secrets and PIN checks stay on the backend</footer></div>
@@ -54,11 +54,21 @@ const IC={wallet:'M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 7l2-3
 const ic=n=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${IC[n]}"/></svg>`;
 const METHODS=['M-Pesa','Mixx by Yas','Airtel Money','HaloPesa','Lipa Namba','Bank Account'];
 const TABS=[['overview','Overview','trend'],['payout','Payout & Rules','send'],['ledger','Ledger','list'],['batches','Payout Queue','layers'],['webhook','Webhook & Security','shield']];
-const S={mode:'live',tab:'overview',range:'24h',fq:'',fs:'',ft:'',pg:0,tx:[],bt:[],last:null,
-cfg:{mode:'FLAT',dep:5,wd:2.5,min:2000,cap:50000,paused:false,primary:{m:'M-Pesa',acc:'',name:''},backup:{m:'Bank Account',acc:'',name:''}}};
+const S={mode:'demo',tab:'overview',range:'24h',fq:'',fs:'',ft:'',pg:0,tx:[],bt:[],demo:null,last:null,
+cfg:{mode:'FLAT',dep:5,wd:2.5,min:2000,cap:50000,paused:false,primary:{m:'M-Pesa',acc:'255712345678',name:'C. I. Mtweve'},backup:{m:'Bank Account',acc:'0150123456789',name:'C. I. Mtweve'}}};
 const lbl=d=>d.m+' ···'+d.acc.slice(-4);
 const rateFor=t=>t==='DEPOSIT'?S.cfg.dep:(S.cfg.mode==='SPLIT'?S.cfg.wd:0);
 const bEnd=ts=>Math.ceil((ts+O)/(12*H))*12*H-O;
+function gen(){let s=7;const r=()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const now=Date.now(),g=[500,500,700,1000,1000,1000,1500,2000],a=[],lb=bEnd(now)-12*H;
+for(let i=0;i<7800;i++)a.push(now-r()*30*D);a.sort((x,y)=>y-x);
+const tx=a.map((ts,i)=>{const type=r()<.72?'DEPOSIT':'WITHDRAWAL',gross=g[Math.floor(r()*8)],gw=i<9?'PENDING':(r()<.03?'FAILED':'COMPLETED'),rate=type==='DEPOSIT'?5:0,c=gw==='COMPLETED'?Math.round(gross*rate/100):0;
+return{order_ref:'ORD-'+(90000-i),gateway_tx_id:'IP'+Math.floor(r()*1e9).toString(36).toUpperCase(),type,gross,gw,rate,commission:c,cs:c?(ts>=lb?'PENDING':'PAID'):'—',batch:'',ts}});
+const m=new Map();for(const t of tx)if(t.cs==='PAID'){const e=bEnd(t.ts);if(!m.has(e))m.set(e,[]);m.get(e).push(t)}
+const bt=[...m.entries()].sort((x,y)=>y[0]-x[0]).map(([e,l],i)=>{const d=new Date(e),code='AUTO-'+d.toISOString().slice(0,10).replace(/-/g,'')+'-'+(((e+O)/H)%24===0?'00':'12'),tot=l.reduce((x,t)=>x+t.commission,0),bad=i===3;
+l.forEach(t=>{t.batch=code;if(bad)t.cs='FAILED'});
+return{code,kind:'AUTO_12H',ts:e,count:l.length,total:tot,chunks:Math.ceil(tot/50000),method:'M-Pesa ···5678',status:bad?'FAILED':'PAID',ref:bad?'':'GW'+Math.floor(r()*1e9).toString(36).toUpperCase(),reason:bad?'Gateway timeout on primary; backup not attempted in this cycle (demo data).':'',open:false}});
+return{tx,bt}}
 function st(){const now=Date.now();let o={p:0,pn:0,b:0,pd:0,f:0,t24:0,p24:0,t30:0,fl:0,fn:0,sum:0,done:0};
 for(const t of S.tx){if(t.gw==='PENDING'){o.fl+=t.gross;o.fn++;continue}if(t.gw!=='COMPLETED')continue;const c=t.commission;o.done+=c;
 if(t.cs==='PENDING'){o.p+=c;o.pn++}else if(t.cs==='BATCHED')o.b+=c;else if(t.cs==='PAID')o.pd+=c;else if(t.cs==='FAILED')o.f+=c;
@@ -108,19 +118,21 @@ return`<div class="card"><h2>Settlement request queue<span class="row"><span cla
 function recon(){const s=st(),ok=Math.round(s.sum)===Math.round(s.done);return`<div class="kpi">${[['Settled commission total',s.done],['Queued / in-review withdrawals',s.b],['Paid out total',s.pd],['Remaining available balance',s.p]].map(x=>`<div class="card"><div class="l">${x[0]}</div><div class="v">${fmt(x[1])}</div></div>`).join('')}<div class="card"><div class="l">Balance check</div><div class="v ${ok?'up':'dn'}">${ok?'Balanced':'Mismatch'}</div><div class="s">Failed, awaiting retry: ${fmt(s.f)}</div></div></div>`}
 function webhook(){const l=S.last;return`<div class="g2"><div class="card"><h2>Webhook / event simulator</h2><label>order_ref</label><input id="wo" value="ORD-${Date.now().toString().slice(-6)}"><label>gateway_tx_id (optional)</label><input id="wg"><div class="row"><div style="flex:1"><label>Type</label><select id="wt"><option>DEPOSIT</option><option>WITHDRAWAL</option></select></div><div style="flex:1"><label>Status</label><select id="ws"><option>COMPLETED</option><option>PENDING</option></select></div></div><label>Amount (TZS)</label><input id="wa" type="number" value="1000"><label><input type="checkbox" id="wx"> Tamper with signature</label><button class="btn pri" style="margin-top:8px" onclick="sim()">Send test event</button>
 <div id="wres">${l?wr(l):'<p class="mut">Send an event to preview signature verification. Re-sending the same order_ref is ignored (idempotent).</p>'}</div></div>
-<div class="card"><h2>Security & access notes</h2><ul><li>Payout destinations, signing keys and PIN checks live in backend environment variables; the browser never holds them.</li><li>Never log process.env or dump config in error responses.</li><li>Put the dashboard behind authentication plus PIN/OTP before using a custom domain or subdomain; rate-limit and lock out PIN attempts server-side (PIN is verified by your backend at POST /api/verify-pin).</li><li>Verify each webhook HMAC signature on raw body, then upsert by unique order_ref / transaction_id.</li><li>Mode B: there is no automated B2C disbursement. An operator sends funds from the wallet or bank, then confirms the request here with the payment reference.</li><li>Keep this app on a separate host from client or hotspot servers.</li><li>Live mode expects: GET /api/transactions, GET /api/batches, POST /api/batches/manual, POST /api/batches/:code/settle, PUT /api/settings.</li></ul></div></div>`}
+<div class="card"><h2>Security & access notes</h2><ul><li>Payout destinations, signing keys and PIN checks live in backend environment variables; the browser never holds them.</li><li>Never log process.env or dump config in error responses.</li><li>Put the dashboard behind authentication plus PIN/OTP before using a custom domain or subdomain; rate-limit and lock out PIN attempts server-side (demo PIN: 1234).</li><li>Verify each webhook HMAC signature on raw body, then upsert by unique order_ref / transaction_id.</li><li>Mode B: there is no automated B2C disbursement. An operator sends funds from the wallet or bank, then confirms the request here with the payment reference.</li><li>Keep this app on a separate host from client or hotspot servers.</li><li>Live mode expects: GET /api/transactions, GET /api/batches, POST /api/batches/manual, POST /api/batches/:code/settle, PUT /api/settings.</li></ul></div></div>`}
 const wr=l=>`<pre>${l.body.replace(/</g,'&lt;')}</pre><div class="mut">Expected sig</div><pre>${l.sig}</pre><div class="mut">Received sig</div><pre>${l.rec}</pre><p class="${l.ok?'up':'dn'}"><b>${l.res}</b></p>`;
-async function sim(){
+async function sim(){if(S.mode==='live'){toast('Simulator runs in Demo mode');return}
 const o={order_ref:$('wo').value.trim(),gateway_tx_id:$('wg').value.trim()||'IPSIM'+Date.now().toString(36).toUpperCase(),type:$('wt').value,amount:+$('wa').value,status:$('ws').value};
 if(!o.order_ref||!(o.amount>0)){toast('Enter order_ref and a positive amount');return}
-const body=JSON.stringify(o);let sig='unavailable';try{const k=await crypto.subtle.importKey('raw',new TextEncoder().encode('preview_key_not_secret'),{name:'HMAC',hash:'SHA-256'},false,['sign']);sig=[...new Uint8Array(await crypto.subtle.sign('HMAC',k,new TextEncoder().encode(body)))].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){}
+const body=JSON.stringify(o);let sig='unavailable';try{const k=await crypto.subtle.importKey('raw',new TextEncoder().encode('whsec_demo_only'),{name:'HMAC',hash:'SHA-256'},false,['sign']);sig=[...new Uint8Array(await crypto.subtle.sign('HMAC',k,new TextEncoder().encode(body)))].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){}
 const rec=$('wx').checked?sig.slice(0,-4)+'dead':sig,ok=rec===sig&&sig!=='unavailable';let res;
-if(!ok)res='401 INVALID_SIGNATURE: rejected, nothing written';else res='200 Signature OK (preview only). Nothing is stored until a backend is connected.';
+if(!ok)res='401 INVALID_SIGNATURE: rejected, nothing written';else{const ex=S.tx.find(t=>t.order_ref===o.order_ref),rate=rateFor(o.type),c=o.status==='COMPLETED'?Math.round(o.amount*rate/100):0;
+if(ex&&!(ex.gw==='PENDING'&&o.status==='COMPLETED'))res='200 DUPLICATE: ignored, no second commission';
+else if(ex){Object.assign(ex,{gw:'COMPLETED',rate,commission:c,cs:c?'PENDING':'—'});res='200 UPGRADED to COMPLETED, commission '+fmt(c)}
+else{S.tx.unshift({order_ref:o.order_ref,gateway_tx_id:o.gateway_tx_id,type:o.type,gross:o.amount,gw:o.status,rate,commission:c,cs:c?'PENDING':'—',batch:'',ts:Date.now()});res='200 ACCEPTED: '+(o.status==='COMPLETED'?'commission '+fmt(c)+' queued':'in-flight, no commission yet')}}
 S.last={body,sig,rec,ok,res};$('wres').innerHTML=wr(S.last);$('kpi').innerHTML=kpi()}
 let PR;function modal(h){$('mb').innerHTML=h;$('md').hidden=false}function closeM(){$('md').hidden=true}
 function askPin(m){return new Promise(r=>{PR=r;modal(`<h3>Confirm with PIN</h3><p class="mut">${m}</p><input id="pin" type="password" inputmode="numeric" maxlength="6" placeholder="••••" autocomplete="off"><p class="err" id="pe"></p><div class="row"><button class="btn" onclick="PC(false)">Cancel</button><button class="btn pri" onclick="PC(true)">Confirm</button></div>`);$('pin').focus()})}
-async function vp(p){try{const r=await fetch('/api/verify-pin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin:p})});return r.ok}catch(e){return null}}
-async function PC(ok){if(!ok){closeM();PR(false);return}const v=await vp($('pin').value);if(v){closeM();PR(true)}else $('pe').textContent=v===null?'PIN service not connected (POST /api/verify-pin)':'Incorrect PIN'}
+function PC(ok){if(!ok){closeM();PR(false)}else if($('pin').value==='1234'){closeM();PR(true)}else $('pe').textContent='Incorrect PIN (demo PIN is 1234)'}
 const split=(t,cap,on)=>{if(!on||t<=cap)return[t];const a=[];let r=t;while(r>0){const x=Math.min(cap,r);a.push(x);r-=x}return a};
 function wd(){const s=st(),c=S.cfg;if(!s.p){toast('No available balance');return}
 modal(`<h3>Request withdrawal</h3><p>Available settled balance: <b>${fmt(s.p)}</b> (${s.pn} commissions). In-flight gateway txs are excluded.</p><label>Destination</label><select id="rd" onchange="$('rcu').hidden=this.value!=='custom'"><option value="primary">Primary: ${esc(lbl(c.primary))}</option><option value="backup">Backup: ${esc(lbl(c.backup))}</option><option value="custom">Other destination</option></select>
@@ -128,8 +140,8 @@ modal(`<h3>Request withdrawal</h3><p>Available settled balance: <b>${fmt(s.p)}</
 <label><input type="checkbox" id="rs" checked onchange="rp()"> Auto-split by cap (${fmt(c.cap)})</label><div id="rpv" class="mut"></div>${s.p<c.min?`<label><input type="checkbox" id="ro"> Override minimum payout (${fmt(c.min)})</label>`:''}
 <label>Security PIN</label><input id="pin" type="password" inputmode="numeric" maxlength="6" placeholder="••••" autocomplete="off"><p class="err" id="pe"></p><div class="row"><button class="btn" onclick="closeM()">Cancel</button><button class="btn pri" onclick="rq()">Submit request</button></div>`);rp()}
 function rp(){const a=split(st().p,S.cfg.cap,$('rs').checked);$('rpv').textContent=a.length+' transfer(s): '+a.slice(0,6).map(num).join(' + ')+(a.length>6?' …':'')}
-async function rq(){const s=st(),c=S.cfg,k=$('rd').value,d=k==='custom'?{m:$('rm').value,acc:$('ra').value.trim(),name:$('rn').value.trim()}:c[k],ov=!!($('ro')&&$('ro').checked);
-const v=await vp($('pin').value);if(!v){$('pe').textContent=v===null?'PIN service not connected (POST /api/verify-pin)':'Incorrect PIN';return}
+function rq(){const s=st(),c=S.cfg,k=$('rd').value,d=k==='custom'?{m:$('rm').value,acc:$('ra').value.trim(),name:$('rn').value.trim()}:c[k],ov=!!($('ro')&&$('ro').checked);
+if($('pin').value!=='1234'){$('pe').textContent='Incorrect PIN (demo PIN is 1234)';return}
 if(!d.acc||!d.name){$('pe').textContent='Enter account and holder name';return}
 if(s.p<c.min&&!ov){$('pe').textContent='Below minimum payout: tick the override';return}
 const parts=split(s.p,c.cap,$('rs').checked);closeM();mkReq('MANUAL_NOW',d,parts,ov)}
@@ -139,19 +151,20 @@ function mkReq(kind,d,parts,ov){const ps=S.tx.filter(t=>t.cs==='PENDING'),tot=ps
 const code=(kind==='AUTO_12H'?'AUTO-':'MAN-')+new Date().toISOString().slice(0,10).replace(/-/g,'')+'-'+String(S.bt.length+1).padStart(3,'0');
 ps.forEach(t=>{t.cs='BATCHED';t.batch=code});S.bt.unshift({code,kind,ts:Date.now(),count:ps.length,total:tot,chunks:parts.length,parts,method:lbl(d),holder:d.name,status:'QUEUED',ref:'',reason:'',notes:ov?'Minimum override used':'',open:false});
 toast('Request '+code+' queued');if(kind==='MANUAL_NOW')S.tab='batches';render()}
-function autoRun(){const s=st();if(!s.p)return;if(s.p<S.cfg.min){toast('12h batch skipped: below minimum, carried over');return}mkReq('AUTO_12H',S.cfg.primary,split(s.p,S.cfg.cap,true),false)}
+function autoRun(){const s=st();if(s.p<S.cfg.min){toast('12h batch skipped: below minimum, carried over');return}mkReq('AUTO_12H',S.cfg.primary,split(s.p,S.cfg.cap,true),false)}
 function setSt(i,t){const b=S.bt[i],l=S.tx.filter(x=>x.batch===b.code);b.status=t;
 if(t==='FAILED'){b.reason='Marked failed by operator';l.forEach(x=>x.cs='FAILED')}else if(t==='QUEUED'){b.reason='';l.forEach(x=>x.cs='BATCHED')}else if(t==='CANCELLED'){b.reason='Cancelled; commissions returned to available balance';l.forEach(x=>{x.cs='PENDING';x.batch=''})}render()}
 function payM(i){const b=S.bt[i];modal(`<h3>Mark ${b.code} as PAID</h3><p class="mut">${fmt(b.total)} to ${esc(b.method)}</p><label>Payment reference</label><input id="pr" autocomplete="off"><label>Notes (optional)</label><textarea id="pn" rows="3"></textarea><p class="err" id="pe"></p><div class="row"><button class="btn" onclick="closeM()">Cancel</button><button class="btn pri" onclick="payOk(${i})">Confirm paid</button></div>`)}
 function payOk(i){const r=$('pr').value.trim();if(!r){$('pe').textContent='Reference required';return}const b=S.bt[i];b.status='PAID';b.ref=r;b.notes=$('pn').value.trim();b.reason='';S.tx.filter(x=>x.batch===b.code).forEach(x=>x.cs='PAID');closeM();toast('Marked PAID');render()}
 function toast(m){const t=$('toast');t.textContent=m;t.style.opacity=1;clearTimeout(t.h);t.h=setTimeout(()=>t.style.opacity=0,2400)}
+function setMode(m){S.mode=m;if(m==='demo'){S.tx=S.demo.tx;S.bt=S.demo.bt}else{S.tx=[];S.bt=[]}render()}
 function toggleTheme(){const r=document.documentElement,l=r.dataset.theme!=='light';r.dataset.theme=l?'light':'dark';try{localStorage.setItem('scc-theme',r.dataset.theme)}catch(e){}$('th').innerHTML=ic(l?'moon':'sun')}
 function render(){$('lg').innerHTML=ic('shield');$('th').innerHTML=ic(document.documentElement.dataset.theme==='light'?'moon':'sun');
-
-$('banner').innerHTML=S.mode==='live'?'<div class="card warn" style="margin-bottom:12px">Awaiting connection: no data source is connected, so all figures are zero. Wire /api/transactions, /api/batches and /api/settings on your backend.</div>':'';
+$('mDemo').className='btn '+(S.mode==='demo'?'on':'');$('mLive').className='btn '+(S.mode==='live'?'on':'');
+$('banner').innerHTML=S.mode==='live'?'<div class="card warn" style="margin-bottom:12px">Live API mode: no endpoint connected in this preview, so data is empty. Wire /api/transactions, /api/batches and /api/settings on your backend.</div>':'';
 $('kpi').innerHTML=kpi();$('nav').innerHTML=TABS.map(t=>`<button class="btn ${S.tab===t[0]?'on':''}" onclick="S.tab='${t[0]}';render()">${ic(t[2])}${t[1]}</button>`).join('');
 $('view').innerHTML=({overview,payout,ledger,batches,webhook})[S.tab]()}
 try{const t=localStorage.getItem('scc-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
-render();
-S.lastRun=0;setInterval(()=>{const e=$('cd');if(e&&!S.cfg.paused)e.textContent=cd();const b=bEnd(Date.now()-1500);if(!S.cfg.paused&&Date.now()>=b&&Date.now()-b<3000&&S.lastRun!==b){S.lastRun=b;autoRun()}},1000);
+S.demo=gen();S.tx=S.demo.tx;S.bt=S.demo.bt;render();
+S.lastRun=0;setInterval(()=>{const e=$('cd');if(e&&!S.cfg.paused)e.textContent=cd();const b=bEnd(Date.now()-1500);if(!S.cfg.paused&&S.mode==='demo'&&Date.now()>=b&&Date.now()-b<3000&&S.lastRun!==b){S.lastRun=b;autoRun()}},1000);
 </script></body></html>
