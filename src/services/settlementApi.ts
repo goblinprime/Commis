@@ -105,6 +105,8 @@ export function updatePayoutSettings(input: {
   backup?: Record<string, string>;
   max_single_payout_tzs?: number;
   min_withdraw_tzs?: number;
+  deposit_rate_pct?: number;
+  withdrawal_rate_pct?: number;
   auto_batch_enabled?: boolean;
   schedule_cron?: string;
 }) {

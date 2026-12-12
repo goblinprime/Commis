@@ -2,14 +2,51 @@ const { query, withTransaction } = require("../db");
 const { config } = require("../config");
 const { v4: uuid } = require("uuid");
 
+/** Live commission rates (DB settings override env defaults). */
+let liveRates = {
+  deposit: config.depositRatePct,
+  withdrawal: config.withdrawalRatePct,
+};
+
 function money(n) {
   return Number(Number(n || 0).toFixed(2));
 }
 
 function rateFor(flowType) {
-  return flowType === "WITHDRAWAL"
-    ? config.withdrawalRatePct
-    : config.depositRatePct;
+  return flowType === "WITHDRAWAL" ? liveRates.withdrawal : liveRates.deposit;
+}
+
+function syncLiveRates(row) {
+  if (!row) return;
+  if (row.deposit_rate_pct != null && Number.isFinite(Number(row.deposit_rate_pct))) {
+    liveRates.deposit = Number(row.deposit_rate_pct);
+  }
+  if (
+    row.withdrawal_rate_pct != null &&
+    Number.isFinite(Number(row.withdrawal_rate_pct))
+  ) {
+    liveRates.withdrawal = Number(row.withdrawal_rate_pct);
+  }
+}
+
+async function ensureRateColumns() {
+  await query(
+    `ALTER TABLE developer_payout_settings
+       ADD COLUMN IF NOT EXISTS deposit_rate_pct NUMERIC(8, 4) NOT NULL DEFAULT 5`,
+  );
+  await query(
+    `ALTER TABLE developer_payout_settings
+       ADD COLUMN IF NOT EXISTS withdrawal_rate_pct NUMERIC(8, 4) NOT NULL DEFAULT 0`,
+  );
+  const row = await query(`SELECT * FROM developer_payout_settings WHERE id = 1`);
+  if (row.rows[0]) {
+    syncLiveRates(row.rows[0]);
+  } else {
+    liveRates = {
+      deposit: config.depositRatePct,
+      withdrawal: config.withdrawalRatePct,
+    };
+  }
 }
 
 function normalizeFlow(type) {
@@ -173,6 +210,7 @@ async function getOverview() {
 
 function publicSettings(row) {
   if (!row) return null;
+  syncLiveRates(row);
   return {
     primary: {
       rail: row.primary_rail,
@@ -188,6 +226,8 @@ function publicSettings(row) {
     },
     max_single_payout_tzs: money(row.max_single_payout_tzs),
     min_withdraw_tzs: money(row.min_withdraw_tzs),
+    deposit_rate_pct: Number(row.deposit_rate_pct ?? liveRates.deposit),
+    withdrawal_rate_pct: Number(row.withdrawal_rate_pct ?? liveRates.withdrawal),
     auto_batch_enabled: row.auto_batch_enabled,
     schedule_cron: row.schedule_cron,
     updated_at: row.updated_at,
@@ -246,6 +286,21 @@ async function updateSettings(patch) {
   const primary = patch.primary || {};
   const backup = patch.backup || {};
 
+  const depRate =
+    patch.deposit_rate_pct != null ? Number(patch.deposit_rate_pct) : null;
+  const wdRate =
+    patch.withdrawal_rate_pct != null ? Number(patch.withdrawal_rate_pct) : null;
+  if (depRate != null && (!Number.isFinite(depRate) || depRate < 0 || depRate > 100)) {
+    const err = new Error("deposit_rate_pct must be between 0 and 100");
+    err.status = 400;
+    throw err;
+  }
+  if (wdRate != null && (!Number.isFinite(wdRate) || wdRate < 0 || wdRate > 100)) {
+    const err = new Error("withdrawal_rate_pct must be between 0 and 100");
+    err.status = 400;
+    throw err;
+  }
+
   const updated = await query(
     `UPDATE developer_payout_settings SET
        primary_rail = COALESCE($1, primary_rail),
@@ -260,6 +315,8 @@ async function updateSettings(patch) {
        min_withdraw_tzs = COALESCE($10, min_withdraw_tzs),
        auto_batch_enabled = COALESCE($11, auto_batch_enabled),
        schedule_cron = COALESCE($12, schedule_cron),
+       deposit_rate_pct = COALESCE($13, deposit_rate_pct),
+       withdrawal_rate_pct = COALESCE($14, withdrawal_rate_pct),
        updated_at = NOW()
      WHERE id = 1
      RETURNING *`,
@@ -276,6 +333,8 @@ async function updateSettings(patch) {
       patch.min_withdraw_tzs != null ? money(patch.min_withdraw_tzs) : null,
       patch.auto_batch_enabled != null ? Boolean(patch.auto_batch_enabled) : null,
       patch.schedule_cron || null,
+      depRate,
+      wdRate,
     ],
   );
   return publicSettings(updated.rows[0] || row);
@@ -460,5 +519,6 @@ module.exports = {
   createWithdrawalBatch,
   settleBatch,
   runAuto12hBatch,
+  ensureRateColumns,
   money,
 };

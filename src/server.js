@@ -3,7 +3,7 @@ const cors = require("cors");
 const cron = require("node-cron");
 const { config } = require("./config");
 const { createRouter } = require("./routes");
-const { runAuto12hBatch } = require("./services/ledger");
+const { runAuto12hBatch, ensureRateColumns } = require("./services/ledger");
 
 const app = express();
 
@@ -64,6 +64,14 @@ if (cron.validate(config.autoBatchCron)) {
   });
   console.log(`[commis-ledger] AUTO_12H cron=${config.autoBatchCron}`);
 }
+
+ensureRateColumns()
+  .then(() => {
+    console.log("[commis-ledger] commission rate columns ready");
+  })
+  .catch((err) => {
+    console.error("[commis-ledger] rate column ensure failed:", err.message);
+  });
 
 const server = app.listen(config.port, "0.0.0.0", () => {
   console.log(`[commis-ledger] listening on :${config.port}`);

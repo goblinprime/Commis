@@ -111,10 +111,18 @@ CREATE TABLE IF NOT EXISTS developer_payout_settings (
   backup_account_name     TEXT NOT NULL DEFAULT '',
   max_single_payout_tzs   NUMERIC(14, 2) NOT NULL DEFAULT 300000,
   min_withdraw_tzs        NUMERIC(14, 2) NOT NULL DEFAULT 5000,
+  deposit_rate_pct        NUMERIC(8, 4) NOT NULL DEFAULT 5,
+  withdrawal_rate_pct     NUMERIC(8, 4) NOT NULL DEFAULT 0,
   auto_batch_enabled      BOOLEAN NOT NULL DEFAULT TRUE,
   schedule_cron           TEXT NOT NULL DEFAULT '0 */12 * * *',
   updated_at              TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- Safe upgrades for existing Render databases
+ALTER TABLE developer_payout_settings
+  ADD COLUMN IF NOT EXISTS deposit_rate_pct NUMERIC(8, 4) NOT NULL DEFAULT 5;
+ALTER TABLE developer_payout_settings
+  ADD COLUMN IF NOT EXISTS withdrawal_rate_pct NUMERIC(8, 4) NOT NULL DEFAULT 0;
 
 INSERT INTO developer_payout_settings (id)
 VALUES (1)

@@ -212,7 +212,7 @@ const TABS = [['home','Home'],['ledger','Ledger'],['queue','Queue'],['rules','Se
 
 const S = {
   tab:'home', tx:[], bt:[], overview:null,
-  cfg:{min:500,cap:3000000,primary:{m:'M-Pesa',acc:'',name:''},backup:{m:'Lipa Namba',acc:'',name:''}},
+  cfg:{min:500,cap:3000000,dep:5,wd:0,primary:{m:'M-Pesa',acc:'',name:''},backup:{m:'Lipa Namba',acc:'',name:''}},
   display:'TZS', rates:{TZS:1}, hide:false, sound:true,
   unlocked:false, lastBal:null, loading:false, err:'', lat:null
 };
@@ -314,6 +314,8 @@ async function loadLive(){
     S.cfg.cap=Number(s.max_single_payout_tzs||S.cfg.cap);
     S.cfg.min=Number(s.min_withdraw_tzs||S.cfg.min);
   }
+  if(s.deposit_rate_pct!=null) S.cfg.dep=Number(s.deposit_rate_pct);
+  if(s.withdrawal_rate_pct!=null) S.cfg.wd=Number(s.withdrawal_rate_pct);
   S.err='';
 }
 
@@ -401,10 +403,25 @@ function viewQueue(){
 }
 function viewRules(){
   const c=S.cfg;
-  return `<div class="card panel"><h2>Thresholds</h2>
+  return `<div class="card panel"><h2>Commission %</h2>
+    <p class="mut">Applies to new COMPLETED deposits/withdrawals only. Existing ledger rows keep their saved rate.</p>
+    <div class="row">
+      <div style="flex:1;min-width:140px">
+        <label>Deposit commission %</label>
+        <input id="cdp" type="number" step="0.1" min="0" max="100" value="${c.dep}">
+      </div>
+      <div style="flex:1;min-width:140px">
+        <label>Withdrawal commission %</label>
+        <input id="cwd" type="number" step="0.1" min="0" max="100" value="${c.wd}">
+      </div>
+    </div>
+    <p class="mut" style="margin-top:8px">Example: 5% of TZS 1,000 = TZS 50 commission.</p>
+    <button class="btn on" style="margin-top:10px" onclick="saveRates()">Save rates (PIN)</button>
+  </div>
+  <div class="card panel"><h2>Thresholds</h2>
     <label>Minimum withdrawal (TZS)</label><input id="cn" type="number" value="${c.min}">
     <label>Max single transfer (TZS)</label><input id="cc" type="number" value="${c.cap}">
-    <button class="btn on" style="margin-top:10px" onclick="saveCfg()">Save (PIN)</button>
+    <button class="btn on" style="margin-top:10px" onclick="saveCfg()">Save thresholds (PIN)</button>
   </div>
   <div class="card panel"><h2>Payout account</h2>
     <label>Primary method</label><input id="primarym" value="${esc(c.primary.m)}">
@@ -477,6 +494,15 @@ window.rq = async ()=>{
   }catch(e){ $('pe').textContent=e.message; }
 };
 
+window.saveRates = async ()=>{
+  const pin=await askPin('Save commission rates'); if(!pin) return;
+  S.cfg.dep=Math.max(0,Math.min(100,+$('cdp').value));
+  S.cfg.wd=Math.max(0,Math.min(100,+$('cwd').value));
+  try{
+    await api('/api/settings',{method:'PUT',body:JSON.stringify({pin,deposit_rate_pct:S.cfg.dep,withdrawal_rate_pct:S.cfg.wd})});
+    toast('Commission rates saved'); await loadLive(); paint();
+  }catch(e){ toast(e.message); }
+};
 window.saveCfg = async ()=>{
   const pin=await askPin('Save thresholds'); if(!pin) return;
   S.cfg.min=Math.max(0,+$('cn').value); S.cfg.cap=Math.max(1,+$('cc').value);
