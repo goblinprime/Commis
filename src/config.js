@@ -20,13 +20,18 @@ const config = {
   databaseUrl: required("DATABASE_URL", ""),
   webhookSecret: required("SETTLEMENT_WEBHOOK_SECRET", "dev-settlement-secret-change-me"),
   adminPin: required("ADMIN_PIN", "0000"),
-  corsOrigins: (
-    process.env.CORS_ORIGINS ||
-    "https://commiss.onrender.com,http://127.0.0.1:5173,http://localhost:5173,http://127.0.0.1:4173"
-  )
-    .split(",")
-    .map((s) => s.trim())
-    .filter(Boolean),
+  corsOrigins: Array.from(
+    new Set(
+      (
+        process.env.CORS_ORIGINS ||
+        "https://commiss.onrender.com,http://127.0.0.1:5173,http://localhost:5173,http://127.0.0.1:4173"
+      )
+        .split(",")
+        .map((s) => s.trim().replace(/\/$/, ""))
+        .filter(Boolean)
+        .concat(["https://commiss.onrender.com"]),
+    ),
+  ),
   depositRatePct: num("COMMISSION_RATE_DEPOSIT_PCT", 5),
   withdrawalRatePct: num("COMMISSION_RATE_WITHDRAWAL_PCT", 0),
   autoBatchCron: process.env.AUTO_BATCH_CRON?.trim() || "0 */12 * * *",

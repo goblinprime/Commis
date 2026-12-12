@@ -13,21 +13,27 @@ app.set("trust proxy", 1);
 app.use(
   cors({
     origin(origin, cb) {
+      // Non-browser clients (curl, hotspot webhook) send no Origin.
       if (!origin) return cb(null, true);
       if (config.corsOrigins.includes(origin)) return cb(null, true);
+      console.warn("[commis-ledger] CORS rejected origin:", origin);
       return cb(null, false);
     },
     credentials: true,
+    methods: ["GET", "HEAD", "PUT", "POST", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Accept", "X-Signature"],
   }),
 );
 
-// Refuse cross-site state-changing requests when Sec-Fetch-Site is present.
+// Block unexpected cross-site writes, but allow the trusted dashboard Origin
+// (commiss.onrender.com and local Vite) which is a separate host by design.
 app.use((req, res, next) => {
   if (req.method === "GET" || req.method === "HEAD" || req.method === "OPTIONS") {
     return next();
   }
-  // Webhooks are server-to-server.
   if (req.path.startsWith("/api/webhooks/")) return next();
+  const origin = req.get("origin");
+  if (origin && config.corsOrigins.includes(origin)) return next();
   const site = req.get("sec-fetch-site");
   if (site && site !== "same-origin" && site !== "none") {
     return res.status(403).json({ error: "Cross-site write blocked" });
@@ -61,6 +67,7 @@ if (cron.validate(config.autoBatchCron)) {
 
 const server = app.listen(config.port, "0.0.0.0", () => {
   console.log(`[commis-ledger] listening on :${config.port}`);
+  console.log(`[commis-ledger] CORS origins: ${config.corsOrigins.join(", ")}`);
 });
 
 module.exports = { app, server };
