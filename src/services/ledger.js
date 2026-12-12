@@ -48,6 +48,13 @@ async function ensureRateColumns() {
     `ALTER TABLE payout_batches
        ADD COLUMN IF NOT EXISTS payment_ref TEXT`,
   );
+  // Commissions stay AVAILABLE until manual withdraw (no 12h auto queue).
+  await query(
+    `UPDATE developer_payout_settings
+     SET auto_batch_enabled = $1, updated_at = NOW()
+     WHERE id = 1`,
+    [Boolean(config.autoBatchEnabled)],
+  );
   const row = await query(`SELECT * FROM developer_payout_settings WHERE id = 1`);
   if (row.rows[0]) {
     syncLiveRates(row.rows[0]);

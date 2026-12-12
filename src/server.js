@@ -53,7 +53,7 @@ app.use((err, _req, res, _next) => {
   });
 });
 
-if (cron.validate(config.autoBatchCron)) {
+if (config.autoBatchEnabled && cron.validate(config.autoBatchCron)) {
   cron.schedule(config.autoBatchCron, async () => {
     try {
       const result = await runAuto12hBatch();
@@ -63,6 +63,8 @@ if (cron.validate(config.autoBatchCron)) {
     }
   });
   console.log(`[commis-ledger] AUTO_12H cron=${config.autoBatchCron}`);
+} else {
+  console.log("[commis-ledger] AUTO_12H disabled — commissions accumulate until manual withdraw");
 }
 
 ensureRateColumns()

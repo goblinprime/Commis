@@ -35,6 +35,9 @@ const config = {
   depositRatePct: num("COMMISSION_RATE_DEPOSIT_PCT", 5),
   withdrawalRatePct: num("COMMISSION_RATE_WITHDRAWAL_PCT", 0),
   autoBatchCron: process.env.AUTO_BATCH_CRON?.trim() || "0 */12 * * *",
+  /** Default off: commissions accumulate until manual withdraw. */
+  autoBatchEnabled:
+    (process.env.AUTO_BATCH_ENABLED ?? "false").trim().toLowerCase() === "true",
   /** Optional HTTP B2C/disburse endpoint. Empty = Mode B manual queue. */
   payoutProviderUrl: process.env.PAYOUT_PROVIDER_URL?.trim() || "",
   payoutProviderKey: process.env.PAYOUT_PROVIDER_KEY?.trim() || "",

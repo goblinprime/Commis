@@ -114,7 +114,7 @@ CREATE TABLE IF NOT EXISTS developer_payout_settings (
   min_withdraw_tzs        NUMERIC(14, 2) NOT NULL DEFAULT 5000,
   deposit_rate_pct        NUMERIC(8, 4) NOT NULL DEFAULT 5,
   withdrawal_rate_pct     NUMERIC(8, 4) NOT NULL DEFAULT 0,
-  auto_batch_enabled      BOOLEAN NOT NULL DEFAULT TRUE,
+  auto_batch_enabled      BOOLEAN NOT NULL DEFAULT FALSE,
   schedule_cron           TEXT NOT NULL DEFAULT '0 */12 * * *',
   updated_at              TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );

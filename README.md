@@ -10,7 +10,7 @@ Neutral ledger terminology (no personal attribution in API labels).
 - Node.js + Express
 - PostgreSQL (`schema.sql`)
 - HMAC-SHA256 settlement webhook from `sensiblehotspot.cloud`
-- `AUTO_12H` batches + anytime `MANUAL_NOW` withdrawals (PIN)
+- Anytime `MANUAL_NOW` withdrawals (PIN); 12h auto-batch off by default
 
 ## Quick start
 

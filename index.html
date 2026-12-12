@@ -203,7 +203,7 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
       <div class="swipe-track">Swipe to withdraw →</div>
       <div class="swipe-knob" id="swipeKnob">»</div>
     </div>
-    <p class="swipe-hint">Slide right · no 12-hour wait</p>
+    <p class="swipe-hint">Slide right · withdraw anytime</p>
   </div>
 </div>
 
@@ -405,7 +405,7 @@ function viewHome(){
   const s=st(); const recent=S.tx.slice(0,8);
   return `<div class="card panel">
     <h2>Overview</h2>
-    <p class="mut">Withdrawable now: <b class="num">${money(s.p)}</b>. Queue holds <span class="num">${money(s.b)}</span>. Swipe right below to withdraw — no 12-hour wait.</p>
+    <p class="mut">Withdrawable now: <b class="num">${money(s.p)}</b>. Queue holds <span class="num">${money(s.b)}</span>. Commissions accumulate until you withdraw — anytime.</p>
     <div class="row" style="margin-top:10px">
       <button class="btn" onclick="S.tab='ledger';paint(true)">Open ledger</button>
       <button class="btn" onclick="S.tab='queue';paint(true)">Open queue (${S.bt.filter(b=>['QUEUED','PROCESSING','FAILED'].includes(b.status)).length})</button>
