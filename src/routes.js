@@ -111,6 +111,7 @@ function createRouter() {
         kind: "MANUAL_NOW",
         note: req.body?.note,
         destination: req.body?.destination || "primary",
+        amount_tzs: req.body?.amount_tzs ?? req.body?.amount,
       });
       res.status(201).json(result);
     }),
@@ -125,6 +126,7 @@ function createRouter() {
         kind: "MANUAL_NOW",
         note: req.body?.note,
         destination: req.body?.destination || "primary",
+        amount_tzs: req.body?.amount_tzs ?? req.body?.amount,
       });
       res.status(201).json(result);
     }),

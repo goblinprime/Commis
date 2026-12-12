@@ -82,6 +82,8 @@ export function requestManualWithdrawal(input: {
   pin: string;
   note?: string;
   destination?: "primary" | "backup";
+  amount_tzs?: number;
+  amount?: number;
 }) {
   return api("/api/batches/manual", {
     method: "POST",

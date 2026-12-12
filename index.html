@@ -537,25 +537,49 @@ window.PC = (ok)=>{
   closeM(); PR(p);
 };
 
+window.setWdAmt = (v)=>{
+  const el=$('wamt'); if(!el) return;
+  el.value = String(Math.max(0, Math.floor(Number(v)||0)));
+  el.focus();
+};
 window.wd = async ()=>{
   const s=st();
   if(!(s.p>0)){ toast('No available balance'); return; }
+  const min = Math.max(0, Number(S.cfg.min)||0);
+  const avail = Math.floor(Number(s.p)||0);
+  const half = Math.floor(avail/2);
+  const def = avail >= min ? avail : avail;
   const lbl=(d)=>`${d.m||'—'} ···${String(d.acc||'----').slice(-4)}`;
   modal(`<h3 style="margin:0 0 8px;font:700 22px 'Cormorant Garamond',serif">Withdraw now</h3>
-    <p>Available: <b class="num">${money(s.p)}</b></p>
+    <p>Available: <b class="num">${money(s.p)}</b> · Min <span class="num">${fmtN(min)}</span> TZS</p>
+    <label>Amount (TZS)</label>
+    <input id="wamt" type="number" inputmode="numeric" min="${min}" max="${avail}" step="1" value="${def}" placeholder="Enter amount" autocomplete="off">
+    <div class="row" style="margin-top:8px">
+      <button type="button" class="btn" onclick="setWdAmt(${min})">Min</button>
+      <button type="button" class="btn" onclick="setWdAmt(${half})">Half</button>
+      <button type="button" class="btn on" onclick="setWdAmt(${avail})">Max</button>
+    </div>
     <label>Destination</label>
     <select id="rd"><option value="primary">Primary: ${esc(lbl(S.cfg.primary))}</option><option value="backup">Backup: ${esc(lbl(S.cfg.backup))}</option></select>
     <label>Security PIN</label><input id="pin" type="password" inputmode="numeric" maxlength="12" placeholder="••••" autocomplete="off">
     <p class="err" id="pe"></p>
     <button type="button" class="btn on" style="width:100%;margin-top:14px;padding:14px" onclick="rq()">Submit request</button>
     <button type="button" class="btn ghost" style="width:100%;margin-top:8px" onclick="closeM()">Cancel</button>`);
+  setTimeout(()=>{ const a=$('wamt'); if(a){ a.focus(); a.select(); } }, 60);
 };
 window.rq = async ()=>{
   const pin=$('pin').value, k=$('rd').value;
+  const amt = Math.floor(Number($('wamt')?.value)||0);
+  const s=st();
+  const min = Math.max(0, Number(S.cfg.min)||0);
+  const avail = Math.floor(Number(s.p)||0);
+  if(!amt){ $('pe').textContent='Enter the amount you want to withdraw'; return; }
+  if(amt < min){ $('pe').textContent=`Minimum is ${fmtN(min)} TZS`; return; }
+  if(amt > avail){ $('pe').textContent=`Amount exceeds available ${fmtN(avail)} TZS`; return; }
   if(!pin){ $('pe').textContent='PIN required'; return; }
   try{
-    await api('/api/batches/manual',{method:'POST',body:JSON.stringify({pin,destination:k})});
-    closeM(); toast('Withdrawal requested'); S.tab='queue'; S.editing=false; await loadLive(); paint(true);
+    await api('/api/batches/manual',{method:'POST',body:JSON.stringify({pin,destination:k,amount_tzs:amt})});
+    closeM(); toast(`Withdrawal ${fmtN(amt)} TZS requested`); S.tab='queue'; S.editing=false; await loadLive(); paint(true);
   }catch(e){ $('pe').textContent=e.message; }
 };
 

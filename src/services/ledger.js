@@ -345,7 +345,7 @@ function batchCode(kind) {
   return `${prefix}-${Date.now().toString(36).toUpperCase()}-${uuid().slice(0, 6).toUpperCase()}`;
 }
 
-async function createWithdrawalBatch({ kind, note, destination } = {}) {
+async function createWithdrawalBatch({ kind, note, destination, amount_tzs } = {}) {
   const batchKind = kind === "AUTO_12H" ? "AUTO_12H" : "MANUAL_NOW";
 
   return withTransaction(async (client) => {
@@ -371,17 +371,81 @@ async function createWithdrawalBatch({ kind, note, destination } = {}) {
       throw err;
     }
 
-    const total = money(
+    const available = money(
       locked.rows.reduce((sum, row) => sum + Number(row.commission_tzs), 0),
     );
-    if (batchKind === "MANUAL_NOW" && total < Number(settings.min_withdraw_tzs)) {
+
+    let target = available;
+    if (amount_tzs != null && amount_tzs !== "") {
+      target = money(amount_tzs);
+      if (!(target > 0)) {
+        const err = new Error("Enter a withdraw amount greater than 0");
+        err.status = 400;
+        throw err;
+      }
+      if (target > available) {
+        const err = new Error(
+          `Amount ${target} TZS exceeds available ${available} TZS`,
+        );
+        err.status = 400;
+        throw err;
+      }
+    }
+
+    if (batchKind === "MANUAL_NOW" && target < Number(settings.min_withdraw_tzs)) {
       const err = new Error(
-        `Available balance ${total} TZS is below minimum withdraw ${settings.min_withdraw_tzs} TZS`,
+        `Amount ${target} TZS is below minimum withdraw ${settings.min_withdraw_tzs} TZS`,
       );
       err.status = 400;
       throw err;
     }
 
+    // FIFO pick rows until we cover target; split last row if it overshoots.
+    const selected = [];
+    let running = 0;
+    for (const row of locked.rows) {
+      if (running >= target) break;
+      selected.push(row);
+      running = money(running + Number(row.commission_tzs));
+    }
+    if (selected.length === 0) {
+      const err = new Error("No available PENDING commissions to settle");
+      err.status = 409;
+      throw err;
+    }
+
+    const last = selected[selected.length - 1];
+    const beforeLast = money(running - Number(last.commission_tzs));
+    const needFromLast = money(target - beforeLast);
+    const excess = money(Number(last.commission_tzs) - needFromLast);
+
+    if (excess > 0) {
+      await client.query(
+        `UPDATE dev_commissions
+         SET commission_tzs = $1, updated_at = NOW()
+         WHERE id = $2`,
+        [needFromLast, last.id],
+      );
+      last.commission_tzs = needFromLast;
+      const splitTag = uuid().slice(0, 8).toUpperCase();
+      await client.query(
+        `INSERT INTO dev_commissions (
+           transaction_id, order_ref, gateway_tx_id, flow_type,
+           gross_tzs, rate_pct, commission_tzs, payout_status
+         ) VALUES ($1,$2,$3,$4,$5,$6,$7,'PENDING')`,
+        [
+          last.transaction_id,
+          `${last.order_ref}#R${splitTag}`,
+          `${last.gateway_tx_id}#R${splitTag}`,
+          last.flow_type,
+          last.gross_tzs,
+          last.rate_pct,
+          excess,
+        ],
+      );
+    }
+
+    const total = target;
     const maxSingle = Math.max(Number(settings.max_single_payout_tzs) || 1, 1);
     const splits = Math.max(1, Math.ceil(total / maxSingle));
 
@@ -419,7 +483,7 @@ async function createWithdrawalBatch({ kind, note, destination } = {}) {
       ],
     );
     const batch = batchRes.rows[0];
-    const ids = locked.rows.map((r) => r.id);
+    const ids = selected.map((r) => r.id);
     await client.query(
       `UPDATE dev_commissions
        SET payout_status = 'BATCHED', payout_batch_id = $1, updated_at = NOW()
