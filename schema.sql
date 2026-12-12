@@ -67,6 +67,7 @@ CREATE TABLE IF NOT EXISTS payout_batches (
   account_ref          TEXT,
   account_name         TEXT,
   note                 TEXT,
+  payment_ref          TEXT,
   failure_reason       TEXT,
   requested_at         TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   settled_at           TIMESTAMPTZ,

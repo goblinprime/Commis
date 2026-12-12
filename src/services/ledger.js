@@ -1,6 +1,12 @@
 const { query, withTransaction } = require("../db");
 const { config } = require("../config");
 const { v4: uuid } = require("uuid");
+const {
+  resolvePayoutDestination,
+  canonicalizeProvider,
+  providerLabel,
+} = require("./phone");
+const { initiatePayout } = require("./payoutProvider");
 
 /** Live commission rates (DB settings override env defaults). */
 let liveRates = {
@@ -37,6 +43,10 @@ async function ensureRateColumns() {
   await query(
     `ALTER TABLE developer_payout_settings
        ADD COLUMN IF NOT EXISTS withdrawal_rate_pct NUMERIC(8, 4) NOT NULL DEFAULT 0`,
+  );
+  await query(
+    `ALTER TABLE payout_batches
+       ADD COLUMN IF NOT EXISTS payment_ref TEXT`,
   );
   const row = await query(`SELECT * FROM developer_payout_settings WHERE id = 1`);
   if (row.rows[0]) {
@@ -280,11 +290,47 @@ async function getSettings() {
   return publicSettings(result.rows[0]);
 }
 
+function normalizeDestPatch(side, required) {
+  if (!side || typeof side !== "object") return null;
+  const hasPhone =
+    side.account_ref != null && String(side.account_ref).trim() !== "";
+  if (!hasPhone && !side.provider && side.account_name == null && !side.rail) {
+    return null;
+  }
+  if (hasPhone) {
+    const resolved = resolvePayoutDestination({
+      phone: side.account_ref,
+      provider: side.provider,
+    });
+    return {
+      rail: side.rail || "mobile_money",
+      provider: providerLabel(resolved.provider),
+      account_ref: resolved.msisdn,
+      account_name:
+        side.account_name != null ? String(side.account_name).trim() : undefined,
+    };
+  }
+  if (required) {
+    const err = new Error("Phone number is required");
+    err.status = 400;
+    throw err;
+  }
+  return {
+    rail: side.rail || null,
+    provider: side.provider
+      ? providerLabel(canonicalizeProvider(side.provider) || side.provider)
+      : null,
+    account_ref: null,
+    account_name:
+      side.account_name != null ? String(side.account_name).trim() : null,
+  };
+}
+
 async function updateSettings(patch) {
   const current = await query(`SELECT * FROM developer_payout_settings WHERE id = 1`);
   const row = current.rows[0];
-  const primary = patch.primary || {};
-  const backup = patch.backup || {};
+  const primary = normalizeDestPatch(patch.primary, false);
+  const backup = normalizeDestPatch(patch.backup, false);
 
   const depRate =
     patch.deposit_rate_pct != null ? Number(patch.deposit_rate_pct) : null;
@@ -321,14 +367,14 @@ async function updateSettings(patch) {
      WHERE id = 1
      RETURNING *`,
     [
-      primary.rail || null,
-      primary.provider || null,
-      primary.account_ref || null,
-      primary.account_name || null,
-      backup.rail || null,
-      backup.provider || null,
-      backup.account_ref || null,
-      backup.account_name || null,
+      primary?.rail || null,
+      primary?.provider || null,
+      primary?.account_ref || null,
+      primary?.account_name != null ? primary.account_name : null,
+      backup?.rail || null,
+      backup?.provider || null,
+      backup?.account_ref || null,
+      backup?.account_name != null ? backup.account_name : null,
       patch.max_single_payout_tzs != null ? money(patch.max_single_payout_tzs) : null,
       patch.min_withdraw_tzs != null ? money(patch.min_withdraw_tzs) : null,
       patch.auto_batch_enabled != null ? Boolean(patch.auto_batch_enabled) : null,
@@ -337,6 +383,9 @@ async function updateSettings(patch) {
       wdRate,
     ],
   );
+  if (depRate != null || wdRate != null) {
+    syncLiveRates(updated.rows[0] || row);
+  }
   return publicSettings(updated.rows[0] || row);
 }
 
@@ -345,10 +394,17 @@ function batchCode(kind) {
   return `${prefix}-${Date.now().toString(36).toUpperCase()}-${uuid().slice(0, 6).toUpperCase()}`;
 }
 
-async function createWithdrawalBatch({ kind, note, destination, amount_tzs } = {}) {
+async function createWithdrawalBatch({
+  kind,
+  note,
+  destination,
+  amount_tzs,
+  phone,
+  account_ref,
+} = {}) {
   const batchKind = kind === "AUTO_12H" ? "AUTO_12H" : "MANUAL_NOW";
 
-  return withTransaction(async (client) => {
+  const created = await withTransaction(async (client) => {
     const settingsRes = await client.query(
       `SELECT * FROM developer_payout_settings WHERE id = 1 FOR UPDATE`,
     );
@@ -449,19 +505,29 @@ async function createWithdrawalBatch({ kind, note, destination, amount_tzs } = {
     const maxSingle = Math.max(Number(settings.max_single_payout_tzs) || 1, 1);
     const splits = Math.max(1, Math.ceil(total / maxSingle));
 
-    const dest = destination === "backup"
-      ? {
-          rail: settings.backup_rail,
-          provider: settings.backup_provider,
-          account_ref: settings.backup_account_ref,
-          account_name: settings.backup_account_name,
-        }
-      : {
-          rail: settings.primary_rail,
-          provider: settings.primary_provider,
-          account_ref: settings.primary_account_ref,
-          account_name: settings.primary_account_name,
-        };
+    const useBackup = destination === "backup";
+    const rawPhone =
+      phone ||
+      account_ref ||
+      (useBackup ? settings.backup_account_ref : settings.primary_account_ref);
+    const rawProvider = useBackup
+      ? settings.backup_provider
+      : settings.primary_provider;
+    const resolved = resolvePayoutDestination({
+      phone: rawPhone,
+      provider: rawProvider,
+    });
+
+    const dest = {
+      rail: useBackup
+        ? settings.backup_rail || "mobile_money"
+        : settings.primary_rail || "mobile_money",
+      provider: providerLabel(resolved.provider),
+      account_ref: resolved.msisdn,
+      account_name: useBackup
+        ? settings.backup_account_name
+        : settings.primary_account_name,
+    };
 
     const code = batchCode(batchKind);
     const batchRes = await client.query(
@@ -491,14 +557,70 @@ async function createWithdrawalBatch({ kind, note, destination, amount_tzs } = {
       [batch.id, ids],
     );
 
-    return { batch, locked_count: ids.length, amount_tzs: total };
+    return { batch, locked_count: ids.length, amount_tzs: total, dest };
   });
+
+  // Initiate outside the lock: Mode B queues manually, or optional provider → PROCESSING.
+  let payout = { mode: "manual", status: "QUEUED", provider_ref: null };
+  try {
+    payout = await initiatePayout({
+      code: created.batch.code,
+      amount_tzs: created.amount_tzs,
+      msisdn: created.dest.account_ref,
+      provider: created.dest.provider,
+      account_name: created.dest.account_name,
+      note,
+    });
+  } catch (err) {
+    if (config.payoutProviderUrl) {
+      await settleBatch(created.batch.code, {
+        outcome: "FAILED",
+        failure_reason: err.message || "Payout provider failed",
+      });
+      throw err;
+    }
+  }
+
+  if (payout.status === "PROCESSING") {
+    const updated = await query(
+      `UPDATE payout_batches
+       SET status = 'PROCESSING',
+           payment_ref = COALESCE($2, payment_ref),
+           updated_at = NOW()
+       WHERE code = $1
+       RETURNING *`,
+      [created.batch.code, payout.provider_ref || null],
+    );
+    created.batch = updated.rows[0] || created.batch;
+  }
+
+  return {
+    batch: created.batch,
+    locked_count: created.locked_count,
+    amount_tzs: created.amount_tzs,
+    destination: {
+      msisdn: created.dest.account_ref,
+      provider: created.dest.provider,
+      account_name: created.dest.account_name,
+    },
+    payout,
+  };
 }
 
-async function settleBatch(idOrCode, { outcome, failure_reason } = {}) {
+async function settleBatch(
+  idOrCode,
+  { outcome, failure_reason, payment_ref, reference } = {},
+) {
   const wanted = String(outcome || "").toUpperCase();
   if (wanted !== "PAID" && wanted !== "FAILED") {
     const err = new Error("outcome must be PAID or FAILED");
+    err.status = 400;
+    throw err;
+  }
+
+  const ref = String(payment_ref || reference || "").trim();
+  if (wanted === "PAID" && !ref) {
+    const err = new Error("Payment reference is required to mark PAID");
     err.status = 400;
     throw err;
   }
@@ -519,13 +641,22 @@ async function settleBatch(idOrCode, { outcome, failure_reason } = {}) {
     if (batch.status === "PAID") {
       return { batch, already: true };
     }
+    if (!["QUEUED", "PROCESSING"].includes(batch.status)) {
+      const err = new Error(`Batch cannot be settled from status ${batch.status}`);
+      err.status = 409;
+      throw err;
+    }
 
     if (wanted === "PAID") {
       await client.query(
         `UPDATE payout_batches
-         SET status = 'PAID', settled_at = NOW(), failure_reason = NULL, updated_at = NOW()
+         SET status = 'PAID',
+             payment_ref = $2,
+             settled_at = NOW(),
+             failure_reason = NULL,
+             updated_at = NOW()
          WHERE id = $1`,
-        [batch.id],
+        [batch.id, ref],
       );
       await client.query(
         `UPDATE dev_commissions
@@ -536,10 +667,14 @@ async function settleBatch(idOrCode, { outcome, failure_reason } = {}) {
     } else {
       await client.query(
         `UPDATE payout_batches
-         SET status = 'FAILED', failure_reason = $2, settled_at = NOW(), updated_at = NOW()
+         SET status = 'FAILED',
+             failure_reason = $2,
+             settled_at = NOW(),
+             updated_at = NOW()
          WHERE id = $1`,
         [batch.id, failure_reason || "Settlement failed"],
       );
+      // Return funds to AVAILABLE: PENDING + clear batch link.
       await client.query(
         `UPDATE dev_commissions
          SET payout_status = 'PENDING', payout_batch_id = NULL, updated_at = NOW()

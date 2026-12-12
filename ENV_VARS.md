@@ -14,6 +14,8 @@
 | `COMMISSION_RATE_DEPOSIT_PCT` | Deposit commission % | `5` | Ledger API |
 | `COMMISSION_RATE_WITHDRAWAL_PCT` | Withdrawal commission % | `0` | Ledger API |
 | `AUTO_BATCH_CRON` | Cron for `AUTO_12H` | `0 */12 * * *` | Ledger API |
+| `PAYOUT_PROVIDER_URL` | Optional B2C/disburse base URL (empty = Mode B manual queue) | `https://provider.example.com` | Ledger API |
+| `PAYOUT_PROVIDER_KEY` | Bearer token for payout provider | secret token | Ledger API |
 
 ## Frontend (`https://commiss.onrender.com/`)
 

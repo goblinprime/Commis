@@ -333,7 +333,8 @@ function mapTx(x){
 function mapBt(b){
   return {code:b.code, kind:b.kind, id:b.id, ts:new Date(b.requested_at||b.created_at||Date.now()).getTime(),
     total:Number(b.amount_tzs||0), chunks:Number(b.splits_count||1),
-    method:[b.rail,b.provider,b.account_ref].filter(Boolean).join(' · ')||'—',
+    method:[b.provider,b.account_ref].filter(Boolean).join(' · ')||'—',
+    provider:b.provider||'', phone:b.account_ref||'', payment_ref:b.payment_ref||'',
     status:b.status||'QUEUED', notes:b.note||'', reason:b.failure_reason||''};
 }
 
@@ -434,15 +435,27 @@ function viewLedger(){
     <div class="tw"><table><thead><tr><th>Time</th><th>Order</th><th class="n">Gross</th><th class="n">Commission</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
 }
 function viewQueue(){
-  const open=S.bt.filter(b=>['QUEUED','PROCESSING','FAILED'].includes(b.status));
+  const open=S.bt.filter(b=>['QUEUED','PROCESSING'].includes(b.status));
   return `<div class="card panel"><h2>Payout queue (${open.length})</h2>
-  <p class="mut">After you send funds manually, tap <b>Mark paid</b> and enter the payment reference.</p>
-  <div class="tw"><table><thead><tr><th>Code</th><th class="n">Amount</th><th>Status</th><th></th></tr></thead>
+  <p class="mut">Send funds to the shown number, then <b>Mark paid</b> with the payment reference. Fail returns the amount to Available.</p>
+  <div class="tw"><table><thead><tr><th>Code</th><th>To</th><th class="n">Amount</th><th>Status</th><th></th></tr></thead>
   <tbody>${S.bt.map((b,i)=>`<tr>
-    <td>${esc(b.code)}</td><td class="n">${money(b.total)}</td><td>${badge(b.status)}</td>
+    <td>${esc(b.code)}${b.payment_ref?`<div class="mut" style="font-size:11px">ref ${esc(b.payment_ref)}</div>`:''}</td>
+    <td><div>${esc(b.provider||'—')}</div><div class="mut num" style="font-size:11px">${esc(b.phone||'—')}</div></td>
+    <td class="n">${money(b.total)}</td><td>${badge(b.status)}</td>
     <td>${(['QUEUED','PROCESSING'].includes(b.status))?`<button class="btn on" onclick="payM(${i})">Mark paid</button> <button class="btn" onclick="failBatch(${i})">Fail</button>`:'—'}</td>
-  </tr>`).join('')||'<tr><td colspan="4" class="mut">Queue is empty.</td></tr>'}
+  </tr>`).join('')||'<tr><td colspan="5" class="mut">Queue is empty.</td></tr>'}
   </tbody></table></div></div>`;
+}
+function netOpts(cur){
+  const opts=[['M-Pesa','M-Pesa'],['Airtel Money','Airtel Money'],['Mixx by Yas','Mixx by Yas'],['Halotel','Halotel']];
+  const c=String(cur||'').toLowerCase();
+  let picked='M-Pesa';
+  if(c.includes('airtel')) picked='Airtel Money';
+  else if(c.includes('mixx')||c.includes('yas')||c.includes('tigo')) picked='Mixx by Yas';
+  else if(c.includes('halo')) picked='Halotel';
+  else if(c.includes('pesa')||c.includes('vodacom')||c.includes('mpesa')) picked='M-Pesa';
+  return opts.map(([v,l])=>`<option value="${v}"${v===picked?' selected':''}>${l}</option>`).join('');
 }
 function viewRules(){
   const c=S.cfg;
@@ -467,9 +480,13 @@ function viewRules(){
     <button type="button" class="btn on" style="margin-top:10px" onclick="saveCfg()">Save thresholds (PIN)</button>
   </div>
   <div class="card panel"><h2>Payout account</h2>
-    <label>Primary method</label><input id="primarym" type="text" value="${esc(c.primary.m)}" autocomplete="off" autocapitalize="off" spellcheck="false">
-    <label>Account number</label><input id="primarya" type="text" inputmode="numeric" value="${esc(c.primary.acc)}" autocomplete="off" autocapitalize="off" spellcheck="false">
-    <label>Account name</label><input id="primaryn" type="text" value="${esc(c.primary.name)}" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <label>Network</label>
+    <select id="primarym">${netOpts(c.primary.m)}</select>
+    <label>Phone number</label>
+    <input id="primarya" type="tel" inputmode="tel" value="${esc(c.primary.acc)}" placeholder="07XXXXXXXX or 255…" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <p class="mut" style="margin:4px 0 0">Accepts 07… / 06… / 255… / +255… — saved as 255XXXXXXXXX. Network follows the number.</p>
+    <label>Account name</label>
+    <input id="primaryn" type="text" value="${esc(c.primary.name)}" autocomplete="off" autocapitalize="off" spellcheck="false">
     <button type="button" class="btn on" style="width:100%;margin-top:12px;padding:12px" onclick="saveDest()">Save account (PIN)</button>
   </div>`;
 }
@@ -500,8 +517,8 @@ window.toggleSound = ()=>{ S.sound=!S.sound; $('soundChip').textContent = S.soun
 
 async function refresh(manual){
   if(S.loading || !S.unlocked) return;
+  // Soft sync while Settings editing or any modal is open — never wipe fresh UI.
   if(!manual && (S.editing || isFormActive() || !$('md').hidden)) {
-    // Soft sync: update numbers only, never smash open forms.
     try{
       const ov = await api('/api/overview');
       S.overview = ov; S.err='';
@@ -511,8 +528,12 @@ async function refresh(manual){
     return;
   }
   S.loading=true;
-  try{ await loadLive(); if(manual) toast('Refreshed'); paint(manual || S.tab!=='rules'); }
-  catch(e){ S.err=e.message; toast(e.message); paintChrome(); }
+  try{
+    await loadLive();
+    if(manual) toast('Refreshed');
+    // Rebuild view unless user is mid-Settings edit.
+    paint(manual || S.tab!=='rules' || !S.editing);
+  }catch(e){ S.err=e.message; toast(e.message); paintChrome(); }
   finally{ S.loading=false; }
 }
 window.refresh = refresh;
@@ -599,29 +620,40 @@ window.saveCfg = async ()=>{
   catch(e){ toast(e.message); }
 };
 window.saveDest = async ()=>{
+  const phone=$('primarya').value.trim();
+  if(!phone){ toast('Phone number is required'); return; }
   const pin=await askPin('Save payout account'); if(!pin) return;
-  S.cfg.primary={m:$('primarym').value,acc:$('primarya').value.trim(),name:$('primaryn').value.trim()};
+  S.cfg.primary={m:$('primarym').value,acc:phone,name:$('primaryn').value.trim()};
   try{
-    await api('/api/settings',{method:'PUT',body:JSON.stringify({pin,primary:{rail:'mobile_money',provider:S.cfg.primary.m,account_ref:S.cfg.primary.acc,account_name:S.cfg.primary.name}})});
-    toast('Account saved'); S.editing=false; await loadLive(); paint(true);
+    const res=await api('/api/settings',{method:'PUT',body:JSON.stringify({pin,primary:{rail:'mobile_money',provider:S.cfg.primary.m,account_ref:S.cfg.primary.acc,account_name:S.cfg.primary.name}})});
+    const saved=res.settings?.primary;
+    if(saved){
+      S.cfg.primary={m:saved.provider||S.cfg.primary.m,acc:saved.account_ref||phone,name:saved.account_name||S.cfg.primary.name};
+    }
+    toast('Account saved · '+ (S.cfg.primary.acc||phone));
+    S.editing=false; await loadLive(); paint(true);
   }catch(e){ toast(e.message); }
 };
 window.payM = (i)=>{
   const b=S.bt[i];
   modal(`<h3 style="margin:0 0 8px;font:700 22px 'Cormorant Garamond',serif">Mark paid</h3>
     <p class="mut"><span class="num">${money(b.total)}</span> · ${esc(b.code)}</p>
-    <label>Payment reference</label><input id="pr" autocomplete="off">
+    <p class="mut">${esc(b.provider||'')} <span class="num">${esc(b.phone||'')}</span></p>
+    <label>Payment reference</label><input id="pr" autocomplete="off" placeholder="M-Pesa / bank ref">
     <p class="err" id="pe"></p>
     <div class="row" style="margin-top:12px;justify-content:flex-end">
       <button type="button" class="btn" onclick="closeM()">Cancel</button>
       <button type="button" class="btn on" onclick="payOk(${i})">Confirm</button>
     </div>`);
+  setTimeout(()=>$('pr')?.focus(),60);
 };
 window.payOk = async (i)=>{
-  const ref=$('pr').value.trim(); if(!ref){ $('pe').textContent='Reference required'; return; }
+  const ref=$('pr').value.trim(); if(!ref){ $('pe').textContent='Payment reference is required'; return; }
   const b=S.bt[i]; const pin=await askPin('Confirm paid'); if(!pin) return;
-  try{ await api('/api/batches/'+encodeURIComponent(b.code)+'/settle',{method:'POST',body:JSON.stringify({pin,outcome:'PAID'})}); closeM(); toast('Marked paid'); await loadLive(); paint(true); }
-  catch(e){ toast(e.message); }
+  try{
+    await api('/api/batches/'+encodeURIComponent(b.code)+'/settle',{method:'POST',body:JSON.stringify({pin,outcome:'PAID',payment_ref:ref,reference:ref})});
+    closeM(); toast('Marked paid · PAID OUT updated'); await loadLive(); paint(true);
+  }catch(e){ toast(e.message); }
 };
 window.failBatch = async (i)=>{
   const b=S.bt[i]; const pin=await askPin('Mark failed'); if(!pin) return;

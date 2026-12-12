@@ -13,7 +13,7 @@ function createRouter() {
     res.json({ status: "ok", service: "commis-ledger-api", ts: new Date().toISOString() });
   });
 
-  // Hotspot → ledger webhook
+  // Hotspot → ledger webhook (raw body for HMAC)
   router.post(
     "/api/webhooks/settlement",
     express.raw({ type: "*/*", limit: "1mb" }),
@@ -41,6 +41,45 @@ function createRouter() {
         transaction: result.transaction,
         commission: result.commission,
       });
+    }),
+  );
+
+  // Provider callback: PROCESSING/QUEUED → PAID | FAILED (raw body for HMAC)
+  router.post(
+    "/api/webhooks/payout",
+    express.raw({ type: "*/*", limit: "1mb" }),
+    asyncHandler(async (req, res) => {
+      const raw =
+        Buffer.isBuffer(req.body)
+          ? req.body
+          : Buffer.from(
+              typeof req.body === "string" ? req.body : JSON.stringify(req.body || {}),
+            );
+      const signature =
+        req.get("X-Signature") ||
+        req.get("x-signature") ||
+        req.get("X-Hub-Signature-256");
+      if (!verifyWebhookSignature(raw, signature)) {
+        return res.status(401).json({ error: "Invalid webhook signature" });
+      }
+      let payload;
+      try {
+        payload = JSON.parse(raw.toString("utf8"));
+      } catch {
+        return res.status(400).json({ error: "Invalid JSON body" });
+      }
+      const code = payload.code || payload.external_id || payload.batch_code;
+      if (!code) return res.status(400).json({ error: "code is required" });
+      const outcome = String(payload.outcome || payload.status || "").toUpperCase();
+      if (outcome !== "PAID" && outcome !== "FAILED") {
+        return res.status(400).json({ error: "outcome must be PAID or FAILED" });
+      }
+      const result = await ledger.settleBatch(code, {
+        outcome,
+        payment_ref: payload.payment_ref || payload.reference,
+        failure_reason: payload.failure_reason || payload.reason,
+      });
+      return res.json(result);
     }),
   );
 
@@ -103,16 +142,22 @@ function createRouter() {
     }),
   );
 
+  function withdrawalBody(req) {
+    return {
+      kind: "MANUAL_NOW",
+      note: req.body?.note,
+      destination: req.body?.destination || "primary",
+      amount_tzs: req.body?.amount_tzs ?? req.body?.amount,
+      phone: req.body?.phone || req.body?.msisdn || null,
+      account_ref: req.body?.account_ref || null,
+    };
+  }
+
   router.post(
     "/api/withdrawals/request",
     asyncHandler(async (req, res) => {
       assertAdminPin(req.body?.pin || req.body?.admin_pin);
-      const result = await ledger.createWithdrawalBatch({
-        kind: "MANUAL_NOW",
-        note: req.body?.note,
-        destination: req.body?.destination || "primary",
-        amount_tzs: req.body?.amount_tzs ?? req.body?.amount,
-      });
+      const result = await ledger.createWithdrawalBatch(withdrawalBody(req));
       res.status(201).json(result);
     }),
   );
@@ -122,12 +167,7 @@ function createRouter() {
     "/api/batches/manual",
     asyncHandler(async (req, res) => {
       assertAdminPin(req.body?.pin || req.body?.admin_pin);
-      const result = await ledger.createWithdrawalBatch({
-        kind: "MANUAL_NOW",
-        note: req.body?.note,
-        destination: req.body?.destination || "primary",
-        amount_tzs: req.body?.amount_tzs ?? req.body?.amount,
-      });
+      const result = await ledger.createWithdrawalBatch(withdrawalBody(req));
       res.status(201).json(result);
     }),
   );
@@ -139,6 +179,8 @@ function createRouter() {
       const result = await ledger.settleBatch(req.params.id, {
         outcome: req.body?.outcome || req.body?.status,
         failure_reason: req.body?.failure_reason,
+        payment_ref: req.body?.payment_ref || req.body?.reference,
+        reference: req.body?.reference,
       });
       res.json(result);
     }),
@@ -152,6 +194,8 @@ function createRouter() {
       const result = await ledger.settleBatch(req.params.code, {
         outcome: req.body?.outcome || req.body?.status,
         failure_reason: req.body?.failure_reason,
+        payment_ref: req.body?.payment_ref || req.body?.reference,
+        reference: req.body?.reference,
       });
       res.json(result);
     }),

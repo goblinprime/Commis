@@ -7,6 +7,7 @@
 
 export type CommissionStatus = "PENDING" | "BATCHED" | "PAID" | "FAILED";
 export type FlowType = "DEPOSIT" | "WITHDRAWAL";
+export type BatchStatus = "QUEUED" | "PROCESSING" | "PAID" | "FAILED" | "CANCELLED";
 
 const baseUrl = (
   (typeof import.meta !== "undefined" &&
@@ -84,6 +85,9 @@ export function requestManualWithdrawal(input: {
   destination?: "primary" | "backup";
   amount_tzs?: number;
   amount?: number;
+  /** Optional one-off phone override (07… / 255… / +255…) */
+  phone?: string;
+  account_ref?: string;
 }) {
   return api("/api/batches/manual", {
     method: "POST",
@@ -93,7 +97,14 @@ export function requestManualWithdrawal(input: {
 
 export function settleBatch(
   code: string,
-  input: { pin: string; outcome: "PAID" | "FAILED"; failure_reason?: string },
+  input: {
+    pin: string;
+    outcome: "PAID" | "FAILED";
+    failure_reason?: string;
+    /** Required when outcome is PAID */
+    payment_ref?: string;
+    reference?: string;
+  },
 ) {
   return api(`/api/batches/${encodeURIComponent(code)}/settle`, {
     method: "POST",
@@ -103,8 +114,18 @@ export function settleBatch(
 
 export function updatePayoutSettings(input: {
   pin: string;
-  primary?: Record<string, string>;
-  backup?: Record<string, string>;
+  primary?: {
+    rail?: string;
+    provider?: string;
+    account_ref?: string;
+    account_name?: string;
+  };
+  backup?: {
+    rail?: string;
+    provider?: string;
+    account_ref?: string;
+    account_name?: string;
+  };
   max_single_payout_tzs?: number;
   min_withdraw_tzs?: number;
   deposit_rate_pct?: number;
@@ -120,4 +141,11 @@ export function updatePayoutSettings(input: {
 
 export function getPayoutSettings() {
   return api<{ settings: unknown }>("/api/settings");
+}
+
+export function verifyPin(pin: string) {
+  return api<{ ok: boolean }>("/api/auth/verify-pin", {
+    method: "POST",
+    body: JSON.stringify({ pin }),
+  });
 }
