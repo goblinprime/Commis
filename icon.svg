@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Commission Control">
+  <rect width="128" height="128" rx="28" fill="#05070f"/>
+  <defs>
+    <linearGradient id="g" x1="18" y1="20" x2="110" y2="112" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#00f5d4"/>
+      <stop offset=".55" stop-color="#3b82f6"/>
+      <stop offset="1" stop-color="#ff2bd6"/>
+    </linearGradient>
+  </defs>
+  <!-- hex shield -->
+  <path d="M64 18 L104 40 V78 C104 98 84 112 64 118 C44 112 24 98 24 78 V40 Z"
+        fill="none" stroke="url(#g)" stroke-width="6" stroke-linejoin="round"/>
+  <!-- ledger C mark -->
+  <path d="M84 48 C78 38 68 34 58 34 C42 34 32 46 32 64 C32 82 42 94 58 94 C68 94 78 90 84 80"
+        fill="none" stroke="#00f5d4" stroke-width="8" stroke-linecap="round"/>
+  <path d="M52 64 H86" stroke="#ff2bd6" stroke-width="6" stroke-linecap="round"/>
+</svg>
