@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Privacy Policy &amp; Legal Notice — Commission Control</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#070b16">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070b16;--tx:#eef6ff;--mut:#8ea0b8;--cyan:#00f5d4;--line:rgba(0,245,212,.22);--card:rgba(12,20,40,.72)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100%;background:linear-gradient(180deg,#05080f,#0b1222 50%,#070b16);color:var(--tx);font:15px/1.65 "IBM Plex Sans",sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:24px 18px 64px}
+a{color:var(--cyan)}
+h1{font:700 28px/1.15 "Cormorant Garamond",serif;margin:0 0 8px}
+h2{font:700 18px/1.25 "Cormorant Garamond",serif;margin:28px 0 10px;color:#fff}
+.meta{color:var(--mut);font-size:13px;margin-bottom:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;backdrop-filter:blur(14px)}
+p,li{color:#d7e3f4}
+ul{padding-left:1.2em}
+.note{font-size:13px;color:var(--mut);border-top:1px solid var(--line);margin-top:24px;padding-top:14px}
+.back{display:inline-block;margin-bottom:18px;font-weight:600;text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="/">← Back to dashboard</a>
+  <div class="card">
+    <h1>Privacy Policy &amp; Legal Notice</h1>
+    <p class="meta">Commission Control (Commis) · Effective 12 December 2026 · United Republic of Tanzania</p>
+
+    <h2>1. Who we are</h2>
+    <p>Commission Control (“<strong>Commis</strong>”, “<strong>the Service</strong>”) is a private <strong>Mode B settlement ledger</strong>. It records partner/developer commission arising from completed gateway payments and supports operator-controlled withdrawal requests. Commis is <strong>not</strong> a bank, microfinance institution, payment service provider, mobile-money issuer, or licensed financial market intermediary.</p>
+
+    <h2>2. Scope of this notice</h2>
+    <p>This Privacy Policy and Legal Notice applies to authorized operators who unlock the dashboard with a security PIN and to any personal data processed to operate the ledger, payout queue, and related APIs hosted for Commis (including <code>commiss.onrender.com</code> and the linked ledger API).</p>
+
+    <h2>3. Data we process</h2>
+    <ul>
+      <li><strong>Account &amp; security:</strong> PIN verification events (PIN values are checked server-side and are not stored in browser storage as plaintext secrets in application code).</li>
+      <li><strong>Ledger data:</strong> order references, gateway transaction IDs, gross amounts, commission amounts, rates, payout statuses, batch codes, and timestamps.</li>
+      <li><strong>Payout destination:</strong> mobile-money network label, MSISDN / account reference (normalized), and account name you save in Settings.</li>
+      <li><strong>Settlement references:</strong> payment references you enter when marking a batch PAID; failure reasons when a batch fails.</li>
+      <li><strong>Technical logs:</strong> approximate request timing, error messages, and hosting provider operational logs as needed to keep the Service running.</li>
+    </ul>
+    <p>Customer Wi‑Fi end-user payment collections occur on separate payment gateways (for example PalmPesa or other configured collectors). Those gateways process customer payment data under their own terms. Commis primarily receives settlement webhook summaries needed to compute commission.</p>
+
+    <h2>4. Why we process data (lawful purposes)</h2>
+    <ul>
+      <li>To calculate, display, and audit commissions owed under your commercial arrangement.</li>
+      <li>To create and track withdrawal / payout batches you request.</li>
+      <li>To secure access to the dashboard and prevent unauthorized changes to rates, destinations, or settlements.</li>
+      <li>To comply with legitimate operational, accounting, dispute, and security needs.</li>
+    </ul>
+
+    <h2>5. How payouts work (important limitation)</h2>
+    <p>Unless a separate funded <strong>B2C / disbursement</strong> provider is expressly connected and enabled, Commis <strong>does not itself push money</strong> to HaloPesa, M-Pesa, Airtel Money, Mixx by Yas, bank accounts, or any wallet. A “Withdraw”, “QUEUED”, or “PAID” status is a <strong>ledger / workflow state</strong>:</p>
+    <ul>
+      <li><strong>QUEUED / PROCESSING</strong> means a payout request was recorded for operator action or for an optional connected disbursement API.</li>
+      <li><strong>PAID</strong> means an authorized operator confirmed settlement (with a payment reference) or an authorized callback reported success.</li>
+      <li><strong>FAILED</strong> returns eligible commission rows to available/pending in the ledger where applicable.</li>
+    </ul>
+    <p>Actual movement of funds depends on the funded gateway/wallet/bank controlled by the business and on any disbursement provider configured for the Service. Commis does not create money and does not guarantee that any third-party wallet will credit a handset.</p>
+
+    <h2>6. Sharing</h2>
+    <p>We do not sell personal data. Data may be processed by:</p>
+    <ul>
+      <li>Hosting and database providers that run Commis infrastructure;</li>
+      <li>Payment / settlement systems that emit or receive webhooks required for commission accounting;</li>
+      <li>A disbursement provider, only if you (or the system owner) configure one;</li>
+      <li>Authorities where required by applicable Tanzanian law.</li>
+    </ul>
+
+    <h2>7. Security</h2>
+    <p>Access to balance, settings, withdrawals, and settlement actions requires the configured administrator PIN. You must keep the PIN confidential. Use device lock screens, avoid shared browsers, and revoke access if a device is lost. No method of transmission or storage is perfectly secure; you use the Service understanding residual risk.</p>
+
+    <h2>8. Retention</h2>
+    <p>Ledger, batch, and settlement records are retained for as long as needed for commission accounting, dispute resolution, security investigation, and legal compliance, unless the system owner deletes or archives them through authorized administration of the database/hosting account.</p>
+
+    <h2>9. Your responsibilities</h2>
+    <ul>
+      <li>Use Commis only if you are authorized by the system/business owner.</li>
+      <li>Enter accurate payout destinations and payment references.</li>
+      <li>Do not mark batches PAID unless funds were actually sent or a connected provider confirmed success.</li>
+      <li>Do not use Commis to conceal transfers, evade taxes, or misrepresent platform collections.</li>
+    </ul>
+
+    <h2>10. Disclaimers &amp; limitation of liability</h2>
+    <p>THE SERVICE IS PROVIDED “AS IS” AND “AS AVAILABLE”. To the maximum extent permitted under the laws of the United Republic of Tanzania:</p>
+    <ul>
+      <li>We disclaim warranties of uninterrupted availability, error-free calculation in all edge cases, or fitness for a particular regulated financial activity.</li>
+      <li>Commis is a bookkeeping and workflow tool for Mode B commission settlement; it is not a promise of automated mobile-money credit.</li>
+      <li>Liability for gateway outages, PalmPesa/Selcom/other PSP delays, wrong MSISDN entry, lost PIN access, or operator mistakes marking PAID/FAILED remains with the parties controlling those systems and actions.</li>
+      <li>Where liability cannot be excluded, it is limited to direct damages proved and shall not include indirect, incidental, special, or consequential loss (including lost profits), except where such exclusion is prohibited by law.</li>
+    </ul>
+
+    <h2>11. Governing law &amp; disputes</h2>
+    <p>This notice is governed by the laws of the <strong>United Republic of Tanzania</strong>. Disputes should first be raised in good faith with the system owner. Courts or competent forums in Tanzania have exclusive jurisdiction, unless mandatory consumer/protection rules require otherwise.</p>
+
+    <h2>12. Changes</h2>
+    <p>We may update this notice as the Service evolves (for example when a B2C provider is connected). The “Effective” date above will change when material updates are published on this page. Continued use of the dashboard after an update constitutes acceptance of the revised notice.</p>
+
+    <h2>13. Contact</h2>
+    <p>For privacy or ledger questions, contact the system operator who issued your PIN and hosts the Commis deployment. Do not send API secrets, PIN values, or full card data by unsecured channels.</p>
+
+    <p class="note">This page is a contractual / operational notice for the Commis Mode B ledger. It is not a substitute for licensed legal advice. If you need formal counsel for a regulated payout product, consult a Tanzanian advocate before enabling automated disbursement.</p>
+  </div>
+</div>
+</body>
+</html>

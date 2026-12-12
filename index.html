@@ -114,6 +114,12 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
 }
 .swipe-knob:active{cursor:grabbing}
 .swipe-hint{margin:7px 0 0;text-align:center;font-size:11px;color:var(--mut)}
+.legal-foot{margin:18px 0 8px;padding:14px 4px 4px;border-top:1px solid rgba(0,245,212,.14);text-align:center}
+.legal-foot p{margin:0 0 8px;font-size:11px;color:var(--mut);line-height:1.45}
+.legal-foot a{color:var(--cyan);font-weight:600;text-decoration:none;border-bottom:1px solid rgba(0,245,212,.35)}
+.hero.vip .bal{filter:drop-shadow(0 0 14px rgba(212,175,106,.55))}
+.crown{display:none;margin-left:8px;font-size:1.15em;vertical-align:middle}
+.hero.vip .crown{display:inline}
 
 #toast{position:fixed;left:50%;bottom:118px;transform:translateX(-50%);background:linear-gradient(90deg,var(--cyan),#38bdf8);color:#042016;padding:10px 16px;border-radius:999px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .25s;z-index:50;max-width:90vw;text-align:center}
 #md{position:fixed;inset:0;background:rgba(4,8,16,.78);display:grid;place-items:center;z-index:60;padding:16px;backdrop-filter:blur(8px)}
@@ -159,6 +165,7 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
     <input id="unlockPin" type="password" inputmode="numeric" maxlength="12" placeholder="••••" autocomplete="off">
     <p class="err" id="unlockErr"></p>
     <button class="btn on" style="width:100%;margin-top:14px;padding:14px" onclick="unlockWithPin()">Unlock</button>
+    <p class="mut" style="margin:16px 0 0;font-size:11px;line-height:1.45">Private Mode B ledger. By unlocking you accept the <a href="/privacy.html" style="color:var(--cyan)">Privacy Policy &amp; Legal Notice</a>.</p>
   </div>
 </div>
 
@@ -177,8 +184,8 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
     </div>
   </header>
 
-  <section class="card hero">
-    <div class="k">Available balance</div>
+  <section class="card hero" id="heroCard">
+    <div class="k">Available balance <span class="crown" title="VIP · 100k+" aria-hidden="true">👑</span></div>
     <div class="bal-row">
       <div class="bal" id="balMain">TZS —</div>
       <button class="icon-btn" id="eyeBtn" onclick="toggleHide()" aria-label="Show or hide balance">👁</button>
@@ -188,12 +195,18 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
       <select id="curSel" onchange="setCurrency(this.value)" aria-label="Currency"></select>
       <span class="mut" id="syncAt">—</span>
       <span class="chip" id="soundChip" onclick="toggleSound()" style="cursor:pointer">Sound on</span>
+      <span class="chip" id="vipChip" hidden>VIP 100k+</span>
     </div>
   </section>
 
   <section class="kpi" id="kpi"></section>
   <nav class="tabs" id="tabs"></nav>
   <main id="view"></main>
+
+  <footer class="legal-foot" id="legalFoot">
+    <p id="legalMilestone">Commission ledger · balances shown in TZS (and FX display). Milestone notices appear as your available balance grows.</p>
+    <p><a href="/privacy.html">Privacy Policy &amp; Legal Notice</a> · Mode B settlement · Not a bank</p>
+  </footer>
 </div>
 
 <div class="dock" id="dock" hidden>
@@ -387,6 +400,17 @@ function setSwipeEnabled(on){
 
 function paintChrome(){
   const s=st(); animateBal(s.p);
+  const vip = s.p >= 100000;
+  const hero = $('heroCard');
+  if(hero) hero.classList.toggle('vip', vip);
+  const vipChip = $('vipChip');
+  if(vipChip){ vipChip.hidden = !vip; vipChip.textContent = vip ? 'VIP 100k+' : ''; }
+  const mile = $('legalMilestone');
+  if(mile){
+    if(s.p >= 100000) mile.textContent = 'VIP milestone: available balance has reached TZS 100,000+. Ledger records only — withdrawals follow Mode B rules in the Privacy Policy.';
+    else if(s.p >= 10000) mile.textContent = 'Available balance is at/above TZS 10,000. This screen is a private commission ledger, not a bank account.';
+    else mile.textContent = 'Commission ledger · balances shown in TZS (and FX display). Milestone notices appear as your available balance grows.';
+  }
   $('kpi').innerHTML=[
     ['Today', money(s.t24)],
     ['In queue', money(s.b)],
