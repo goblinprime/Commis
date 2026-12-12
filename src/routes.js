@@ -183,6 +183,15 @@ function createRouter() {
     }),
   );
 
+  // Dashboard unlock — verify ADMIN_PIN without changing data.
+  router.post(
+    "/api/auth/verify-pin",
+    asyncHandler(async (req, res) => {
+      assertAdminPin(req.body?.pin || req.body?.admin_pin);
+      res.json({ ok: true });
+    }),
+  );
+
   return router;
 }
 

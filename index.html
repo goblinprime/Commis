@@ -1,220 +1,179 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="sw">
 <head>
 <meta charset="utf-8">
-<title>Commission Control · Neon Ledger</title>
+<title>Commission Control</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#05070f">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="mobile-web-app-capable" content="yes">
 <link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
+<link rel="icon" type="image/png" href="/favicon.png">
 <link rel="icon" type="image/svg+xml" href="/icon.svg">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&family=JetBrains+Mono:wght@400;600&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#05070f;--bg2:#0a1020;--panel:rgba(10,16,32,.72);--line:rgba(0,245,212,.18);
-  --tx:#e8f6ff;--mut:#7f97b8;--cyan:#00f5d4;--mag:#ff2bd6;--blu:#3b82f6;--ok:#22c55e;--wn:#fbbf24;--er:#fb7185;
-  --glow:0 0 24px rgba(0,245,212,.25);--r:16px;--fast:.18s;
-  color-scheme:dark;
+  --bg:#070b14;--card:rgba(14,22,40,.55);--line:rgba(0,245,212,.22);
+  --tx:#eef7ff;--mut:#8aa0bf;--cyan:#00f5d4;--mag:#ff3d9a;--ok:#34d399;--er:#fb7185;--wn:#fbbf24;
+  --blur:18px;--r:20px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;min-height:100%;background:var(--bg);color:var(--tx);touch-action:manipulation;overscroll-behavior:none}
-html{text-size-adjust:100%;-webkit-text-size-adjust:100%}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--tx);font:15px/1.45 Manrope,system-ui,sans-serif;touch-action:manipulation;overscroll-behavior:none;-webkit-text-size-adjust:100%}
 body{
-  font:14px/1.45 "JetBrains Mono",ui-monospace,monospace;
   background:
-    radial-gradient(1200px 600px at 10% -10%,rgba(0,245,212,.12),transparent 55%),
-    radial-gradient(900px 500px at 100% 0%,rgba(255,43,214,.10),transparent 50%),
-    radial-gradient(700px 400px at 50% 100%,rgba(59,130,246,.10),transparent 55%),
-    linear-gradient(180deg,var(--bg),var(--bg2));
-  overflow-x:hidden;
+    radial-gradient(900px 500px at 15% -10%,rgba(0,245,212,.16),transparent 55%),
+    radial-gradient(700px 420px at 100% 0%,rgba(255,61,154,.12),transparent 50%),
+    linear-gradient(180deg,#05070f,#0a1222 50%,#070b14);
 }
-body::before{
-  content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;z-index:0;
-  background-image:linear-gradient(rgba(0,245,212,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(0,245,212,.04) 1px,transparent 1px);
-  background-size:48px 48px;mask-image:radial-gradient(ellipse at center,black 40%,transparent 85%);
-}
-.scan{position:fixed;inset:0;pointer-events:none;z-index:1;background:linear-gradient(transparent 50%,rgba(0,245,212,.015) 50%);background-size:100% 4px;opacity:.5;animation:scan 8s linear infinite}
-@keyframes scan{to{background-position:0 100%}}
-.wrap{position:relative;z-index:2;max-width:1240px;margin:0 auto;padding:16px 16px 40px}
-header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px}
-.brand{display:flex;gap:12px;align-items:center}
-.logo{
-  width:44px;height:44px;border-radius:12px;display:block;flex:none;
-  box-shadow:var(--glow);object-fit:cover;border:1px solid rgba(0,245,212,.28);
-  background:#05070f;
-}
-.brand h1{margin:0;font:800 18px/1.1 Orbitron,sans-serif;letter-spacing:.04em}
+.bg-blur{position:fixed;inset:0;pointer-events:none;z-index:0;backdrop-filter:blur(0px);
+  background-image:linear-gradient(rgba(0,245,212,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(0,245,212,.035) 1px,transparent 1px);
+  background-size:42px 42px;opacity:.45;mask-image:radial-gradient(ellipse at center,black 35%,transparent 80%)}
+.app{position:relative;z-index:2;max-width:720px;margin:0 auto;padding:14px 14px 110px}
+.glass{background:var(--card);border:1px solid var(--line);border-radius:var(--r);backdrop-filter:blur(var(--blur));-webkit-backdrop-filter:blur(var(--blur));box-shadow:0 12px 40px rgba(0,0,0,.35)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.brand{display:flex;gap:10px;align-items:center}
+.brand img{width:42px;height:42px;border-radius:12px;border:1px solid var(--line)}
+.brand h1{margin:0;font:800 15px/1.1 Orbitron,sans-serif;letter-spacing:.04em}
 .brand p{margin:2px 0 0;color:var(--mut);font-size:11px}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.btn{
-  appearance:none;border:1px solid var(--line);background:rgba(8,12,24,.8);color:var(--tx);
-  border-radius:10px;padding:8px 12px;font:600 12px Orbitron,sans-serif;letter-spacing:.04em;
-  cursor:pointer;transition:transform var(--fast),border-color var(--fast),box-shadow var(--fast),background var(--fast);
-}
-.btn:hover{border-color:var(--cyan);box-shadow:var(--glow);transform:translateY(-1px)}
-.btn.pri{background:linear-gradient(135deg,rgba(0,245,212,.25),rgba(59,130,246,.25));border-color:rgba(0,245,212,.55);color:#aefcf0}
-.btn.on{border-color:var(--cyan);color:var(--cyan);box-shadow:inset 0 0 0 1px rgba(0,245,212,.25)}
-.btn.dg{color:var(--er);border-color:rgba(251,113,133,.35)}
-.btn:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
-.chip{font-size:10px;padding:3px 8px;border-radius:999px;border:1px solid var(--line);color:var(--cyan);background:rgba(0,245,212,.06)}
-.chip.ok{color:var(--ok);border-color:rgba(34,197,94,.35)}.chip.bad{color:var(--er);border-color:rgba(251,113,133,.35)}
-.hero{
-  display:grid;grid-template-columns:1.4fr .9fr;gap:12px;margin-bottom:12px;
-}
-@media (max-width:860px){.hero{grid-template-columns:1fr}}
-.panel{
-  background:var(--panel);border:1px solid var(--line);border-radius:var(--r);
-  backdrop-filter:blur(14px);padding:16px;position:relative;overflow:hidden;
-  box-shadow:0 10px 40px rgba(0,0,0,.35);
-}
-.panel::after{
-  content:"";position:absolute;inset:0;pointer-events:none;
-  background:linear-gradient(120deg,transparent 30%,rgba(0,245,212,.05),transparent 70%);
-  transform:translateX(-120%);animation:sheen 5.5s ease-in-out infinite;
-}
-@keyframes sheen{0%,60%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
-.k{color:var(--mut);font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-family:Orbitron,sans-serif}
-.balance{
-  font:800 clamp(2rem,7vw,3.4rem)/1 Orbitron,sans-serif;margin:10px 0 6px;
-  background:linear-gradient(90deg,#fff,var(--cyan) 40%,var(--mag) 85%);
-  -webkit-background-clip:text;background-clip:text;color:transparent;
-  text-shadow:0 0 30px rgba(0,245,212,.2);transition:filter .25s;
-}
-.balance.flash{filter:drop-shadow(0 0 12px rgba(0,245,212,.8)) brightness(1.3)}
-.delta{font-size:12px;min-height:18px}
-.delta.up{color:var(--ok)}.delta.dn{color:var(--er)}
-.spark{width:100%;height:56px;display:block;margin-top:8px}
-.fx-grid{
-  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;
-}
-@media (max-width:980px){.fx-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (max-width:560px){.fx-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.fx{
-  border:1px solid var(--line);border-radius:12px;padding:10px;background:rgba(0,0,0,.22);
-  transition:border-color var(--fast),transform var(--fast),box-shadow var(--fast);
-  cursor:pointer;min-height:78px;
-}
-.fx:hover,.fx.on{border-color:var(--cyan);box-shadow:var(--glow);transform:translateY(-1px)}
-.fx .c{font:700 12px Orbitron,sans-serif;color:var(--cyan)}
-.fx .a{font:700 15px Orbitron,sans-serif;margin-top:4px;font-variant-numeric:tabular-nums}
-.fx .s{color:var(--mut);font-size:10px;margin-top:2px}
-.ticker{
-  display:flex;gap:28px;overflow:hidden;white-space:nowrap;border:1px solid var(--line);
-  border-radius:999px;padding:8px 0;margin:10px 0 14px;background:rgba(0,0,0,.28);
-  mask-image:linear-gradient(90deg,transparent,black 8%,black 92%,transparent);
-}
-.ticker-track{display:flex;gap:28px;animation:marquee 42s linear infinite;width:max-content}
-.ticker:hover .ticker-track{animation-play-state:paused}
-@keyframes marquee{to{transform:translateX(-50%)}}
-.kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
-@media (max-width:800px){.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.kpi .v{font:700 20px Orbitron,sans-serif;margin:6px 0 2px;font-variant-numeric:tabular-nums}
-nav.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px;padding-bottom:2px}
-.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-@media (max-width:800px){.g2{grid-template-columns:1fr}}
-h2{margin:0 0 10px;font:700 13px Orbitron,sans-serif;letter-spacing:.06em;display:flex;justify-content:space-between;align-items:center;gap:8px}
-h3{margin:0 0 8px;font:700 13px Orbitron,sans-serif}
-label{display:block;font-size:11px;color:var(--mut);margin:8px 0 3px;letter-spacing:.04em}
-input,select,textarea{
-  width:100%;background:rgba(0,0,0,.35);color:var(--tx);border:1px solid var(--line);
-  border-radius:10px;padding:9px 10px;font:inherit;
-}
-input:focus,select:focus,textarea:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 3px rgba(0,245,212,.12)}
-.tw{overflow:auto}
-table{width:100%;border-collapse:collapse;font-size:12px}
-th{text-align:left;color:var(--mut);padding:8px 6px;border-bottom:1px solid var(--line);font:600 10px Orbitron,sans-serif;letter-spacing:.06em}
-td{padding:8px 6px;border-bottom:1px solid rgba(127,151,184,.12);white-space:nowrap;font-variant-numeric:tabular-nums}
+.chip{font-size:11px;font-weight:700;padding:5px 10px;border-radius:999px;border:1px solid var(--line);color:var(--cyan);background:rgba(0,245,212,.08)}
+.chip.ok{color:var(--ok);border-color:rgba(52,211,153,.35)}.chip.bad{color:var(--er)}
+.hero{padding:18px;margin-bottom:12px;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:-40% -20% auto;height:140px;background:radial-gradient(circle,rgba(0,245,212,.18),transparent 70%);pointer-events:none}
+.k{color:var(--mut);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.bal-row{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-top:8px}
+.bal{font:800 clamp(2rem,9vw,2.8rem)/1 Orbitron,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.02em;
+  background:linear-gradient(90deg,#fff,var(--cyan) 55%,#7dd3fc);-webkit-background-clip:text;background-clip:text;color:transparent;
+  transition:filter .25s,transform .25s}
+.bal.pulse{filter:drop-shadow(0 0 14px rgba(0,245,212,.85));transform:scale(1.03)}
+.bal.hidden{letter-spacing:.2em;filter:blur(7px)}
+.icon-btn{border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--tx);border-radius:12px;width:42px;height:42px;display:grid;place-items:center;cursor:pointer}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+select,input,button.btn{font:inherit}
+select{background:rgba(0,0,0,.35);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.btn{appearance:none;border:1px solid var(--line);background:rgba(8,14,28,.75);color:var(--tx);border-radius:12px;padding:10px 14px;font-weight:700;cursor:pointer}
+.btn.pri{background:linear-gradient(135deg,rgba(0,245,212,.35),rgba(59,130,246,.3));border-color:rgba(0,245,212,.55);color:#042016}
+.btn.big{width:100%;padding:16px;font-size:16px;border-radius:16px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.kpi .glass{padding:14px}.kpi .v{font:800 1.25rem Orbitron,sans-serif;margin-top:6px;font-variant-numeric:tabular-nums}
+.tabs{display:flex;gap:6px;overflow:auto;margin-bottom:12px;padding-bottom:2px}
+.tabs .btn{white-space:nowrap;padding:8px 12px;font-size:13px}.tabs .btn.on{border-color:var(--cyan);color:var(--cyan)}
+.panel{padding:14px;margin-bottom:12px}
+.panel h2{margin:0 0 10px;font:800 13px Orbitron,sans-serif;letter-spacing:.05em}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th{text-align:left;color:var(--mut);font-size:11px;padding:8px 4px;border-bottom:1px solid var(--line)}
+td{padding:9px 4px;border-bottom:1px solid rgba(138,160,191,.12)}
 td.n,th.n{text-align:right}
-tr:hover td{background:rgba(0,245,212,.04)}
-.b{padding:2px 8px;border-radius:999px;font-size:10px;font-weight:700;border:1px solid currentColor}
-.PAID,.COMPLETED{color:var(--ok)}.PENDING,.PROCESSING,.BATCHED{color:var(--wn)}.FAILED{color:var(--er)}.QUEUED{color:var(--blu)}.CANCELLED{color:var(--mut)}
-#md{position:fixed;inset:0;background:rgba(0,0,0,.72);display:grid;place-items:center;z-index:40;padding:16px;backdrop-filter:blur(6px)}
+.b{padding:2px 8px;border-radius:999px;font-size:10px;font-weight:800;border:1px solid currentColor}
+.PAID,.COMPLETED{color:var(--ok)}.PENDING,.BATCHED,.PROCESSING{color:var(--wn)}.FAILED{color:var(--er)}.QUEUED{color:#60a5fa}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px 14px calc(12px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,transparent,rgba(5,7,15,.92) 28%);backdrop-filter:blur(10px)}
+.dock-inner{max-width:720px;margin:0 auto}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:linear-gradient(90deg,var(--cyan),#38bdf8);color:#042016;padding:10px 16px;border-radius:999px;font-weight:800;opacity:0;pointer-events:none;transition:opacity .25s;z-index:50;max-width:90vw;text-align:center}
+#md{position:fixed;inset:0;background:rgba(0,0,0,.72);display:grid;place-items:center;z-index:60;padding:16px;backdrop-filter:blur(8px)}
 #md[hidden]{display:none}
-#mb{width:min(520px,100%);background:#0b1222;border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--glow)}
-#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:linear-gradient(90deg,var(--cyan),var(--blu));color:#04151a;padding:10px 16px;border-radius:999px;font:700 12px Orbitron,sans-serif;opacity:0;pointer-events:none;transition:opacity .25s;z-index:50;max-width:90vw}
-footer{margin-top:18px;text-align:center;color:var(--mut);font-size:11px}
-.mut{color:var(--mut)}.err{color:var(--er);min-height:18px}
-.live-dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok);animation:blink 1.4s infinite}
-@keyframes blink{50%{opacity:.35}}
-.bars{display:flex;align-items:flex-end;gap:3px;height:72px;margin-top:8px}
-.bars i{flex:1;display:block;border-radius:4px 4px 1px 1px;background:linear-gradient(180deg,var(--cyan),rgba(59,130,246,.3));min-height:2px;transition:height .4s ease}
-.skeleton{background:linear-gradient(90deg,rgba(255,255,255,.04),rgba(255,255,255,.1),rgba(255,255,255,.04));background-size:200% 100%;animation:sk 1.1s linear infinite;border-radius:8px;height:18px}
-@keyframes sk{to{background-position:-200% 0}}
+#mb{width:min(420px,100%);padding:18px}
+.err{color:var(--er);min-height:18px;font-size:13px}
+label{display:block;font-size:12px;color:var(--mut);margin:8px 0 4px;font-weight:700}
+input[type=password],input[type=text],input[type=number],textarea{width:100%;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--tx);font:inherit}
+.mut{color:var(--mut)}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.delta{min-height:18px;font-size:13px;font-weight:700}.delta.up{color:var(--ok)}.delta.dn{color:var(--er)}
+
+/* Omnitrix-style unlock (original green dial — not licensed character art) */
+#boot{position:fixed;inset:0;z-index:80;background:#020403;display:grid;place-items:center;transition:opacity .6s}
+#boot.hide{opacity:0;pointer-events:none}
+.watch{width:min(260px,70vw);aspect-ratio:1;position:relative}
+.watch-ring{position:absolute;inset:0;border-radius:50%;border:8px solid #12e06a;box-shadow:0 0 40px rgba(18,224,106,.45),inset 0 0 30px rgba(18,224,106,.2);animation:spin 2.2s linear infinite}
+.watch-core{position:absolute;inset:18%;border-radius:50%;background:radial-gradient(circle at 40% 35%,#1a3,#031a0c 70%);border:4px solid #0a0;display:grid;place-items:center;overflow:hidden}
+.watch-core::before{content:"";width:42%;height:42%;background:#12e06a;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);animation:pulse 1s ease-in-out infinite}
+.watch-lid{position:absolute;inset:8%;border-radius:50%;background:conic-gradient(from 0deg,#0b1,#12e06a,#063,#12e06a,#0b1);opacity:.85;transform-origin:50% 50%;animation:openLid 1.8s ease-in forwards 1.1s}
+.boot-txt{position:absolute;bottom:12vh;left:0;right:0;text-align:center;font:800 14px Orbitron,sans-serif;color:#12e06a;letter-spacing:.14em;animation:fadeIn 1s ease .4s both}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{50%{transform:scale(1.12);filter:brightness(1.3)}}
+@keyframes openLid{to{transform:scale(1.35) rotate(90deg);opacity:0}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){
+  .watch-ring,.watch-core::before,.watch-lid{animation:none!important}
+  #boot{transition:none}
+}
+.lock-gate{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:16px;background:rgba(2,4,10,.82);backdrop-filter:blur(14px)}
+.lock-gate[hidden]{display:none}
+.lock-card{width:min(400px,100%);padding:22px;text-align:center}
+.lock-card h2{margin:0 0 8px;font:800 18px Orbitron,sans-serif}
 </style>
 </head>
 <body>
-<div class="scan" aria-hidden="true"></div>
-<div class="wrap">
-  <header>
+<div class="bg-blur" aria-hidden="true"></div>
+
+<div id="boot">
+  <div class="watch" aria-hidden="true">
+    <div class="watch-ring"></div>
+    <div class="watch-lid"></div>
+    <div class="watch-core"></div>
+  </div>
+  <div class="boot-txt">INAFUNGUA…</div>
+</div>
+
+<div id="lockGate" class="lock-gate" hidden>
+  <div class="glass lock-card">
+    <img src="/icon.svg" width="56" height="56" alt="" style="margin-bottom:10px">
+    <h2>Weka PIN</h2>
+    <p class="mut">Ili kuona salio, weka PIN ya usalama (ADMIN_PIN).</p>
+    <label for="unlockPin">PIN</label>
+    <input id="unlockPin" type="password" inputmode="numeric" maxlength="12" placeholder="••••" autocomplete="off">
+    <p class="err" id="unlockErr"></p>
+    <button class="btn pri big" style="margin-top:10px" onclick="unlockWithPin()">FUNGUA</button>
+  </div>
+</div>
+
+<div class="app" id="app" hidden>
+  <header class="top">
     <div class="brand">
-      <img class="logo" src="/icon.svg" width="44" height="44" alt="Commission Control" decoding="async">
+      <img src="/icon.svg" width="42" height="42" alt="Logo">
       <div>
-        <h1>COMMISSION CONTROL</h1>
-        <p>NEON LEDGER · MODE B SETTLEMENT</p>
+        <h1>COMMISSION</h1>
+        <p>Salio · Malipo · Toa sasa</p>
       </div>
     </div>
     <div class="row">
-      <span class="chip" id="linkChip"><span class="live-dot" style="display:inline-block;margin-right:6px;vertical-align:middle"></span>LIVE</span>
-      <span class="chip" id="fxChip">FX …</span>
-      <button class="btn" id="btnRefresh" onclick="refresh(true)">SYNC</button>
-      <button class="btn pri" onclick="wd()">WITHDRAW</button>
+      <span class="chip" id="liveChip">SYNC…</span>
+      <button class="icon-btn" onclick="refresh(true)" title="Onyesha upya">↻</button>
     </div>
   </header>
 
-  <section class="hero">
-    <div class="panel">
-      <div class="row" style="justify-content:space-between">
-        <div class="k">Available balance</div>
-        <select id="curSel" onchange="setDisplayCurrency(this.value)" style="width:auto;min-width:110px"></select>
-      </div>
-      <div class="balance" id="balMain">TZS 0</div>
-      <div class="delta" id="balDelta">Waiting for ledger pulse…</div>
-      <canvas class="spark" id="spark" width="720" height="56" aria-hidden="true"></canvas>
-      <div class="row" style="margin-top:10px">
-        <span class="mut" id="balSub">Queued · Paid · In-flight</span>
-      </div>
+  <section class="glass hero">
+    <div class="k">Salio lililopo</div>
+    <div class="bal-row">
+      <div class="bal" id="balMain">TZS —</div>
+      <button class="icon-btn" id="eyeBtn" onclick="toggleHide()" aria-label="Show or hide">👁</button>
     </div>
-    <div class="panel">
-      <div class="k">Network pulse</div>
-      <div class="row" style="margin-top:10px;justify-content:space-between">
-        <div>
-          <div class="mut">Next AUTO_12H</div>
-          <div style="font:700 22px Orbitron,sans-serif" id="cd">--:--:--</div>
-        </div>
-        <div style="text-align:right">
-          <div class="mut">Latency</div>
-          <div style="font:700 22px Orbitron,sans-serif;color:var(--cyan)" id="lat">—</div>
-        </div>
-      </div>
-      <div class="bars" id="pulseBars" aria-hidden="true"></div>
-      <p class="mut" style="margin:10px 0 0;font-size:11px">Hotspot deposits stream into this ledger. Settlement stays manual (Mode B) with ADMIN_PIN.</p>
+    <div class="delta" id="balDelta">Inasubiri data…</div>
+    <div class="meta">
+      <select id="curSel" onchange="setCurrency(this.value)" aria-label="Currency"></select>
+      <span class="mut" id="syncAt">—</span>
+      <span class="chip" id="soundChip" onclick="toggleSound()" style="cursor:pointer">🔊 ON</span>
     </div>
-  </section>
-
-  <div class="ticker" aria-label="FX ticker"><div class="ticker-track" id="ticker"></div></div>
-
-  <section class="panel" style="margin-bottom:12px">
-    <div class="row" style="justify-content:space-between;margin-bottom:8px">
-      <h2 style="margin:0">MAJOR CURRENCIES · 15</h2>
-      <span class="mut" id="fxUpdated">Rates load async · TZS base</span>
-    </div>
-    <div class="fx-grid" id="fxGrid"></div>
   </section>
 
   <section class="kpi" id="kpi"></section>
-  <nav class="tabs" id="nav"></nav>
+
+  <nav class="tabs" id="tabs"></nav>
   <main id="view"></main>
-  <footer>Partner Settlement · Live API <code>commisi.onrender.com</code> · Secrets stay on the server</footer>
 </div>
-<div id="md" hidden><div id="mb"></div></div>
+
+<div class="dock" id="dock" hidden>
+  <div class="dock-inner">
+    <button class="btn pri big" id="wdBtn" onclick="wd()">TOA PESA SASA</button>
+    <p class="mut" style="text-align:center;margin:6px 0 0;font-size:11px">Hautasubiri saa 12 — ombi linaenda kwenye foleni mara moja</p>
+  </div>
+</div>
+
+<div id="md" hidden><div id="mb" class="glass"></div></div>
 <div id="toast"></div>
+
 <script>
 (() => {
 'use strict';
@@ -222,80 +181,140 @@ const API = 'https://commisi.onrender.com';
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmtN = (n, d=0) => Number(n||0).toLocaleString('en-US', {maximumFractionDigits:d, minimumFractionDigits:d});
-const TABS = [
-  ['overview','OVERVIEW'],
-  ['ledger','LEDGER'],
-  ['batches','QUEUE'],
-  ['payout','RULES'],
-  ['security','SECURITY']
-];
-const METHODS = ['M-Pesa','Mixx by Yas','Airtel Money','HaloPesa','Lipa Namba','Bank Account'];
-/** Display currency meta. rates[code] = units of currency per 1 TZS (approx fallback). */
+
 const CURRENCIES = [
-  {code:'TZS', name:'Tanzanian Shilling', flag:'🇹🇿', digits:0},
-  {code:'USD', name:'US Dollar', flag:'🇺🇸', digits:2},
-  {code:'EUR', name:'Euro', flag:'🇪🇺', digits:2},
-  {code:'GBP', name:'British Pound', flag:'🇬🇧', digits:2},
-  {code:'JPY', name:'Japanese Yen', flag:'🇯🇵', digits:0},
-  {code:'CHF', name:'Swiss Franc', flag:'🇨🇭', digits:2},
-  {code:'CAD', name:'Canadian Dollar', flag:'🇨🇦', digits:2},
-  {code:'AUD', name:'Australian Dollar', flag:'🇦🇺', digits:2},
-  {code:'CNY', name:'Chinese Yuan', flag:'🇨🇳', digits:2},
-  {code:'INR', name:'Indian Rupee', flag:'🇮🇳', digits:2},
-  {code:'AED', name:'UAE Dirham', flag:'🇦🇪', digits:2},
-  {code:'ZAR', name:'South African Rand', flag:'🇿🇦', digits:2},
-  {code:'KES', name:'Kenyan Shilling', flag:'🇰🇪', digits:2},
-  {code:'UGX', name:'Ugandan Shilling', flag:'🇺🇬', digits:0},
-  {code:'NGN', name:'Nigerian Naira', flag:'🇳🇬', digits:2}
+  {code:'TZS', name:'Shilingi', digits:0},
+  {code:'USD', name:'Dola', digits:2},
+  {code:'EUR', name:'Euro', digits:2},
+  {code:'GBP', name:'Paundi', digits:2},
+  {code:'KES', name:'KES', digits:2},
+  {code:'UGX', name:'UGX', digits:0},
+  {code:'ZAR', name:'ZAR', digits:2},
+  {code:'AED', name:'Dirham', digits:2},
+  {code:'INR', name:'Rupee', digits:2},
+  {code:'CNY', name:'Yuan', digits:2},
+  {code:'JPY', name:'Yen', digits:0},
+  {code:'CHF', name:'Franc', digits:2},
+  {code:'CAD', name:'CAD', digits:2},
+  {code:'AUD', name:'AUD', digits:2},
+  {code:'NGN', name:'Naira', digits:2}
 ];
-const FALLBACK_USD_PER_TZS = 1/2550;
-const FALLBACK_USD = {
-  TZS:2550, USD:1, EUR:0.92, GBP:0.79, JPY:151, CHF:0.88, CAD:1.36, AUD:1.53,
-  CNY:7.24, INR:83.2, AED:3.67, ZAR:18.5, KES:129, UGX:3780, NGN:1550
-};
+const FALLBACK_USD = {TZS:2550,USD:1,EUR:0.92,GBP:0.79,JPY:151,CHF:0.88,CAD:1.36,AUD:1.53,CNY:7.24,INR:83.2,AED:3.67,ZAR:18.5,KES:129,UGX:3780,NGN:1550};
+const TABS = [
+  ['home','Nyumbani'],
+  ['ledger','Rekodi'],
+  ['queue','Foleni'],
+  ['rules','Mipangilio']
+];
 
 const S = {
-  tab:'overview', range:'24h', fq:'', fs:'', ft:'', pg:0,
-  tx:[], bt:[], cfg:{mode:'FLAT',dep:5,wd:0,min:5000,cap:300000,primary:{m:'M-Pesa',acc:'',name:''},backup:{m:'Lipa Namba',acc:'',name:''}},
-  display:'TZS', rates:{}, // currency per 1 TZS
-  loading:false, err:'', latMs:null, lastBal:null, balAnim:null,
-  spark:[], pulse:[], overview:null
+  tab:'home', tx:[], bt:[], overview:null,
+  cfg:{min:500,cap:3000000,primary:{m:'M-Pesa',acc:'',name:''},backup:{m:'Lipa Namba',acc:'',name:''}},
+  display:'TZS', rates:{TZS:1}, hide:false, sound:true,
+  unlocked:false, lastBal:null, loading:false, err:'', lat:null
 };
-// Expose for inline onclick handlers (static HTML).
 window.S = S;
 
-let PR = null;
-const H = 36e5, D = 864e5, O = -new Date().getTimezoneOffset()*6e4;
-const bEnd = (ts) => Math.ceil((ts+O)/(12*H))*12*H - O;
-const nextRun = () => bEnd(Date.now()+1000);
-const cd = () => {
-  let s = Math.max(0, Math.floor((nextRun()-Date.now())/1000));
-  return [Math.floor(s/3600), Math.floor(s%3600/60), s%60].map(x=>String(x).padStart(2,'0')).join(':');
-};
+let PR=null, refreshTimer=null, balAnim=null;
 
-async function api(path, init={}) {
+function money(tzs, code=S.display){
+  const c = CURRENCIES.find(x=>x.code===code) || CURRENCIES[0];
+  const rate = code==='TZS' ? 1 : (S.rates[code] || 0);
+  return `${c.code} ${fmtN(Number(tzs||0)*rate, c.digits)}`;
+}
+function toast(m){ const t=$('toast'); t.textContent=m; t.style.opacity=1; clearTimeout(t._h); t._h=setTimeout(()=>t.style.opacity=0,2600); }
+function modal(h){ $('mb').innerHTML=h; $('md').hidden=false; }
+function closeM(){ $('md').hidden=true; }
+window.closeM = closeM;
+
+async function api(path, init={}){
   const t0 = performance.now();
   let r;
-  try {
-    r = await fetch(API+path, {
-      mode:'cors',
-      ...init,
-      headers:{Accept:'application/json', ...(init.body?{'Content-Type':'application/json'}:{}), ...(init.headers||{})}
-    });
-  } catch {
-    throw new Error('Network/CORS blocked');
+  try{
+    r = await fetch(API+path, {mode:'cors', ...init, headers:{Accept:'application/json', ...(init.body?{'Content-Type':'application/json'}:{}), ...(init.headers||{})}});
+  }catch{
+    throw new Error('Mtandao umeshindwa. Angalia muunganisho.');
   }
-  S.latMs = Math.round(performance.now()-t0);
+  S.lat = Math.round(performance.now()-t0);
   const j = await r.json().catch(()=>({}));
-  if (!r.ok) throw new Error(j.error || ('HTTP '+r.status));
+  if(!r.ok) throw new Error(j.error || ('Hitilafu '+r.status));
   return j;
+}
+
+function beep(freq=880, ms=140){
+  if(!S.sound) return;
+  try{
+    const ctx = new (window.AudioContext||window.webkitAudioContext)();
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type='sine'; o.frequency.value=freq;
+    g.gain.value=0.05;
+    o.connect(g); g.connect(ctx.destination);
+    o.start();
+    setTimeout(()=>{ o.stop(); ctx.close(); }, ms);
+    if (navigator.vibrate) navigator.vibrate(40);
+  }catch{}
+}
+
+function buildRates(usdTable){
+  const usdPerTzs = 1/(usdTable.TZS||2550);
+  const rates={TZS:1};
+  for(const c of CURRENCIES){
+    if(c.code==='TZS') continue;
+    rates[c.code] = (usdTable[c.code]||0)*usdPerTzs;
+  }
+  S.rates = rates;
+}
+
+async function loadFx(){
+  buildRates(FALLBACK_USD);
+  try{
+    const cached = JSON.parse(localStorage.getItem('neon-fx')||'null');
+    if(cached?.usd && cached.ts > Date.now()-6*3600e3) buildRates(cached.usd);
+  }catch{}
+  try{
+    const r = await fetch('https://open.er-api.com/v6/latest/USD', {mode:'cors'});
+    const j = await r.json();
+    if(j?.rates){
+      const usd={...FALLBACK_USD,...j.rates}; if(!usd.TZS) usd.TZS=2550;
+      buildRates(usd); localStorage.setItem('neon-fx', JSON.stringify({ts:Date.now(), usd}));
+    }
+  }catch{}
+  fillCurrencySelect();
+}
+
+function fillCurrencySelect(){
+  const sel=$('curSel');
+  sel.innerHTML = CURRENCIES.map(c=>`<option value="${c.code}">${c.code} · ${c.name}</option>`).join('');
+  sel.value = S.display;
+}
+
+function st(){
+  const o={p:0,pn:0,b:0,pd:0,f:0,t24:0,fl:0,fn:0};
+  const now=Date.now();
+  for(const t of S.tx){
+    if(t.gw==='PENDING'){ o.fl+=t.gross; o.fn++; continue; }
+    if(t.gw!=='COMPLETED') continue;
+    const c=t.commission;
+    if(t.cs==='PENDING'){ o.p+=c; o.pn++; }
+    else if(t.cs==='BATCHED') o.b+=c;
+    else if(t.cs==='PAID') o.pd+=c;
+    else if(t.cs==='FAILED') o.f+=c;
+    if(now-t.ts < 864e5) o.t24+=c;
+  }
+  if(S.overview){
+    if(S.overview.available_balance_tzs!=null) o.p=Number(S.overview.available_balance_tzs);
+    if(S.overview.queued_balance_tzs!=null) o.b=Number(S.overview.queued_balance_tzs);
+    if(S.overview.paid_total_tzs!=null) o.pd=Number(S.overview.paid_total_tzs);
+  }
+  return o;
 }
 
 function mapTx(x){
   return {
     order_ref:x.order_ref, gateway_tx_id:x.gateway_tx_id||'', type:x.type,
     gross:Number(x.gross||0),
-    gw: x.gateway_status==='COMPLETED' || x.cs ? 'COMPLETED' : (x.gateway_status||'PENDING'),
+    gw:x.gateway_status==='COMPLETED'||x.cs?'COMPLETED':(x.gateway_status||'PENDING'),
     rate:Number(x.rate||0), commission:Number(x.commission||0),
     cs:x.cs||'—', batch:x.batch||'', ts:new Date(x.ts||Date.now()).getTime()
   };
@@ -304,494 +323,311 @@ function mapBt(b){
   return {
     code:b.code, kind:b.kind, id:b.id,
     ts:new Date(b.requested_at||b.created_at||Date.now()).getTime(),
-    count:0, total:Number(b.amount_tzs||0), chunks:Number(b.splits_count||1), parts:[],
+    total:Number(b.amount_tzs||0), chunks:Number(b.splits_count||1),
     method:[b.rail,b.provider,b.account_ref].filter(Boolean).join(' · ')||'—',
-    holder:b.account_name||'', status:b.status||'QUEUED',
-    ref:'', reason:b.failure_reason||'', notes:b.note||'', open:false
+    status:b.status||'QUEUED', notes:b.note||'', reason:b.failure_reason||'', open:false
   };
 }
-
-function st(){
-  const now=Date.now();
-  const o={p:0,pn:0,b:0,pd:0,f:0,t24:0,p24:0,t30:0,fl:0,fn:0,sum:0,done:0};
-  for (const t of S.tx){
-    if (t.gw==='PENDING'){o.fl+=t.gross;o.fn++;continue}
-    if (t.gw!=='COMPLETED') continue;
-    const c=t.commission; o.done+=c;
-    if (t.cs==='PENDING'){o.p+=c;o.pn++}
-    else if (t.cs==='BATCHED') o.b+=c;
-    else if (t.cs==='PAID') o.pd+=c;
-    else if (t.cs==='FAILED') o.f+=c;
-    const a=now-t.ts;
-    if (a<D) o.t24+=c; else if (a<2*D) o.p24+=c;
-    if (a<30*D) o.t30+=c;
-  }
-  o.sum=o.p+o.b+o.pd+o.f;
-  if (S.overview){
-    // Prefer server overview for headline balances when present
-    if (S.overview.available_balance_tzs!=null) o.p = Number(S.overview.available_balance_tzs);
-    if (S.overview.queued_balance_tzs!=null) o.b = Number(S.overview.queued_balance_tzs);
-    if (S.overview.paid_total_tzs!=null) o.pd = Number(S.overview.paid_total_tzs);
-  }
-  return o;
-}
-
-function rateOf(code){
-  if (code==='TZS') return 1;
-  return S.rates[code] || (FALLBACK_USD[code] ? FALLBACK_USD[code]*FALLBACK_USD_PER_TZS : 0);
-}
-function convert(tzs, code){ return Number(tzs||0) * rateOf(code); }
-function money(tzs, code=S.display){
-  const c = CURRENCIES.find(x=>x.code===code) || CURRENCIES[0];
-  const v = convert(tzs, c.code);
-  return `${c.code} ${fmtN(v, c.digits)}`;
-}
-
-function toast(m){
-  const t=$('toast'); t.textContent=m; t.style.opacity=1;
-  clearTimeout(t._h); t._h=setTimeout(()=>t.style.opacity=0, 2800);
-}
-function modal(h){ $('mb').innerHTML=h; $('md').hidden=false; }
-function closeM(){ $('md').hidden=true; }
-function askPin(m){
-  return new Promise((r)=>{
-    PR=r;
-    modal(`<h3>ADMIN PIN</h3><p class="mut">${esc(m)}</p><input id="pin" type="password" inputmode="numeric" maxlength="12" placeholder="••••" autocomplete="off"><p class="err" id="pe"></p><div class="row" style="margin-top:10px"><button class="btn" onclick="PC(false)">CANCEL</button><button class="btn pri" onclick="PC(true)">CONFIRM</button></div>`);
-    $('pin').focus();
-  });
-}
-window.PC = (ok)=>{
-  if (!ok){ closeM(); PR(false); return; }
-  const p=$('pin').value;
-  if (!p){ $('pe').textContent='PIN required'; return; }
-  closeM(); PR(p);
-};
-
-function animateBalance(toTzs){
-  const el = $('balMain');
-  const from = S.lastBal == null ? toTzs : S.lastBal;
-  const delta = toTzs - from;
-  if (S.balAnim) cancelAnimationFrame(S.balAnim);
-  const start = performance.now();
-  const dur = Math.min(1200, 320 + Math.abs(delta)*4);
-  const tick = (now)=>{
-    const t = Math.min(1, (now-start)/dur);
-    const ease = 1 - Math.pow(1-t, 3);
-    const cur = from + (toTzs-from)*ease;
-    el.textContent = money(cur);
-    if (t<1) S.balAnim = requestAnimationFrame(tick);
-    else {
-      el.textContent = money(toTzs);
-      el.classList.add('flash');
-      setTimeout(()=>el.classList.remove('flash'), 450);
-    }
-  };
-  if (delta !== 0 && S.lastBal != null){
-    const d = $('balDelta');
-    d.className = 'delta ' + (delta>0?'up':'dn');
-    d.textContent = `${delta>0?'▲ +':'▼ '} ${money(Math.abs(delta))} · ${new Date().toLocaleTimeString()}`;
-  } else if (S.lastBal == null) {
-    $('balDelta').textContent = 'Synced with live ledger';
-  }
-  S.lastBal = toTzs;
-  S.balAnim = requestAnimationFrame(tick);
-  S.spark.push(toTzs);
-  if (S.spark.length > 48) S.spark.shift();
-  drawSpark();
-}
-
-function drawSpark(){
-  const c = $('spark'); if (!c) return;
-  const ctx = c.getContext('2d');
-  const w = c.width, h = c.height;
-  ctx.clearRect(0,0,w,h);
-  const data = S.spark.length ? S.spark : [0];
-  const min = Math.min(...data), max = Math.max(...data);
-  const span = Math.max(1, max-min);
-  ctx.beginPath();
-  data.forEach((v,i)=>{
-    const x = (i/(Math.max(1,data.length-1))) * (w-2) + 1;
-    const y = h - 4 - ((v-min)/span)*(h-10);
-    if (i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
-  });
-  ctx.strokeStyle = '#00f5d4';
-  ctx.lineWidth = 2;
-  ctx.shadowColor = '#00f5d4';
-  ctx.shadowBlur = 8;
-  ctx.stroke();
-}
-
-function buildRatesFromUsdTable(usdTable){
-  const usdPerTzs = 1 / (usdTable.TZS || FALLBACK_USD.TZS);
-  const rates = {TZS:1};
-  for (const c of CURRENCIES){
-    if (c.code==='TZS') continue;
-    const perUsd = usdTable[c.code];
-    rates[c.code] = perUsd != null ? perUsd * usdPerTzs : (FALLBACK_USD[c.code]||0) * FALLBACK_USD_PER_TZS;
-  }
-  S.rates = rates;
-}
-
-async function loadFx(){
-  buildRatesFromUsdTable(FALLBACK_USD);
-  try {
-    const cached = JSON.parse(localStorage.getItem('neon-fx')||'null');
-    if (cached && cached.ts > Date.now()-6*H && cached.usd) buildRatesFromUsdTable(cached.usd);
-  } catch {}
-  renderFx();
-  try {
-    const r = await fetch('https://open.er-api.com/v6/latest/USD', {mode:'cors'});
-    const j = await r.json();
-    if (j && j.rates){
-      const usd = {...FALLBACK_USD, ...j.rates};
-      // Keep a reasonable TZS if API has it; else fallback
-      if (!usd.TZS) usd.TZS = FALLBACK_USD.TZS;
-      buildRatesFromUsdTable(usd);
-      localStorage.setItem('neon-fx', JSON.stringify({ts:Date.now(), usd}));
-      $('fxChip').textContent = 'FX LIVE';
-      $('fxChip').className = 'chip ok';
-      $('fxUpdated').textContent = 'Rates · ' + new Date().toLocaleTimeString() + ' · base TZS';
-      renderFx();
-      animateBalance(st().p);
-      renderTicker();
-      return;
-    }
-  } catch {}
-  $('fxChip').textContent = 'FX CACHE';
-  $('fxUpdated').textContent = 'Offline FX fallback · approximate';
-  renderFx();
-  renderTicker();
-}
-
-function renderFx(){
-  const bal = st().p;
-  const grid = $('fxGrid');
-  grid.innerHTML = CURRENCIES.map(c => {
-    const on = S.display===c.code ? ' on' : '';
-    return `<button class="fx${on}" onclick="setDisplayCurrency('${c.code}')"><div class="c">${c.flag} ${c.code}</div><div class="a">${fmtN(convert(bal,c.code), c.digits)}</div><div class="s">${esc(c.name)}</div></button>`;
-  }).join('');
-  const sel = $('curSel');
-  if (sel && !sel.dataset.ready){
-    sel.innerHTML = CURRENCIES.map(c=>`<option value="${c.code}">${c.flag} ${c.code}</option>`).join('');
-    sel.dataset.ready = '1';
-  }
-  if (sel) sel.value = S.display;
-}
-
-function renderTicker(){
-  const bal = st().p || 25000; // show relative conversions even at 0 using sample scale for ticker motion when 0
-  const scale = bal > 0 ? bal : 100000;
-  const parts = CURRENCIES.map(c => `${c.flag} ${c.code} ${fmtN(convert(scale,c.code), c.digits)}`);
-  const html = parts.map(p=>`<span>${p}</span>`).join('') + parts.map(p=>`<span>${p}</span>`).join('');
-  $('ticker').innerHTML = html;
-}
-
-window.setDisplayCurrency = (code)=>{
-  S.display = code;
-  try { localStorage.setItem('neon-cur', code); } catch {}
-  animateBalance(st().p);
-  renderFx();
-  paintChrome();
-};
-
-function badge(s){ return `<span class="b ${s}">${s}</span>`; }
-
-function renderKpi(){
-  const s = st();
-  $('kpi').innerHTML = [
-    ['COLLECTED 24H', money(s.t24), s.t24>=s.p24?'up':'dn'],
-    ['COLLECTED 30D', money(s.t30), ''],
-    ['QUEUED', money(s.b), ''],
-    ['IN-FLIGHT GROSS', money(s.fl), '']
-  ].map(([k,v,cls])=>`<div class="panel"><div class="k">${k}</div><div class="v ${cls}">${v}</div></div>`).join('');
-}
-
-function inflow(r){
-  const n=r==='24h'?24:r==='7d'?7:30, u=r==='24h'?H:D, now=Date.now(), v=Array(n).fill(0);
-  for (const t of S.tx){
-    if (t.gw!=='COMPLETED') continue;
-    const k=Math.floor((now-t.ts)/u);
-    if (k<n) v[n-1-k]+=t.commission;
-  }
-  return v;
-}
-
-function barsHtml(vals){
-  const m = Math.max(1, ...vals);
-  return `<div class="bars">${vals.map(x=>`<i style="height:${Math.max(4,(x/m)*100)}%"></i>`).join('')}</div>`;
-}
-
-function overview(){
-  const s=st(), v=inflow(S.range), b=S.bt.slice(0,16).reverse().map(x=>x.total);
-  return `<div class="g2">
-    <div class="panel"><h2>COMMISSION INFLOW <span class="row">${['24h','7d','30d'].map(r=>`<button class="btn ${S.range===r?'on':''}" onclick="S.range='${r}';paintView()">${r}</button>`).join('')}</span></h2>${barsHtml(v)}</div>
-    <div class="panel"><h2>PAYOUT HISTORY</h2>${b.length?barsHtml(b):'<p class="mut">No batches yet.</p>'}</div>
-    <div class="panel"><h2>RECON</h2>
-      <table>
-        <tr><td>Available</td><td class="n">${money(s.p)}</td></tr>
-        <tr><td>Queued</td><td class="n">${money(s.b)}</td></tr>
-        <tr><td>Paid</td><td class="n">${money(s.pd)}</td></tr>
-        <tr><td>Failed</td><td class="n">${money(s.f)}</td></tr>
-        <tr><td><b>Accounted</b></td><td class="n"><b>${money(s.sum)}</b></td></tr>
-      </table>
-    </div>
-    <div class="panel"><h2>QUICK ACTIONS</h2>
-      <div class="row">
-        <button class="btn pri" onclick="wd()" ${s.p?'':'disabled'}>REQUEST WITHDRAWAL</button>
-        <button class="btn" onclick="refresh(true)">FORCE SYNC</button>
-      </div>
-      <p class="mut" style="margin-top:10px">Mode B: send money from your wallet, then Mark PAID with reference. Auto batches run on the API cron.</p>
-    </div>
-  </div>`;
-}
-
-function filt(){
-  const q=S.fq.toLowerCase();
-  return S.tx.filter(t=>(!S.fs||t.cs===S.fs)&&(!S.ft||t.type===S.ft)&&(!q||t.order_ref.toLowerCase().includes(q)||t.gateway_tx_id.toLowerCase().includes(q)));
-}
-function ledger(){
-  const f=filt(), n=Math.max(1,Math.ceil(f.length/50)); if (S.pg>=n) S.pg=n-1;
-  const rows=f.slice(S.pg*50,S.pg*50+50).map(t=>`<tr>
-    <td>${new Date(t.ts).toLocaleString([],{dateStyle:'short',timeStyle:'short'})}</td>
-    <td>${esc(t.order_ref)}</td><td>${esc(t.gateway_tx_id)}</td><td>${t.type}</td>
-    <td class="n">${fmtN(t.gross)}</td><td class="n">${t.rate}%</td><td class="n">${money(t.commission)}</td>
-    <td>${esc(t.batch||'—')}</td>
-    <td>${t.gw==='COMPLETED'&&t.commission?badge(t.cs):badge(t.gw)}</td>
-  </tr>`).join('') || `<tr><td colspan="9" class="mut">No matching entries.</td></tr>`;
-  return `<div class="panel">
-    <h2>LEDGER <span class="row"><button class="btn" onclick="exp('csv')">CSV</button><button class="btn" onclick="exp('json')">JSON</button></span></h2>
-    <div class="row" style="margin-bottom:8px">
-      <input style="flex:2;min-width:140px" placeholder="Search order / gateway id" value="${esc(S.fq)}" oninput="S.fq=this.value;S.pg=0;paintView()">
-      <select style="flex:1" onchange="S.fs=this.value;S.pg=0;paintView()"><option value="">Status</option>${['PENDING','BATCHED','PAID','FAILED'].map(x=>`<option ${S.fs===x?'selected':''}>${x}</option>`).join('')}</select>
-      <select style="flex:1" onchange="S.ft=this.value;S.pg=0;paintView()"><option value="">Type</option>${['DEPOSIT','WITHDRAWAL'].map(x=>`<option ${S.ft===x?'selected':''}>${x}</option>`).join('')}</select>
-    </div>
-    <div class="tw"><table><thead><tr><th>Time</th><th>Order</th><th>Gateway</th><th>Type</th><th class="n">Gross</th><th class="n">Rate</th><th class="n">Commission</th><th>Batch</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table></div>
-    <div class="row" style="justify-content:space-between;margin-top:8px">
-      <span class="mut">${f.length} entries · page ${S.pg+1}/${n}</span>
-      <span class="row"><button class="btn" onclick="S.pg=Math.max(0,S.pg-1);paintView()">PREV</button><button class="btn" onclick="S.pg++;paintView()">NEXT</button></span>
-    </div>
-  </div>`;
-}
-
-function acts(i,t){
-  if (t!=='QUEUED' && t!=='PROCESSING') return '<span class="mut">—</span>';
-  return `<button class="btn pri" onclick="event.stopPropagation();payM(${i})">PAID</button>
-          <button class="btn dg" onclick="event.stopPropagation();failBatch(${i})">FAIL</button>`;
-}
-function batches(){
-  const op=S.bt.filter(b=>['QUEUED','PROCESSING','FAILED'].includes(b.status));
-  return `<div class="panel"><h2>PAYOUT QUEUE <span class="row"><span class="mut">${op.length} open · ${money(op.reduce((x,b)=>x+b.total,0))}</span><button class="btn pri" onclick="wd()">WITHDRAW</button></span></h2>
-  <div class="tw"><table><thead><tr><th>Code</th><th>Kind</th><th>Time</th><th class="n">Total</th><th class="n">Splits</th><th>Destination</th><th>Status</th><th>Actions</th></tr></thead>
-  <tbody>${S.bt.map((b,i)=>`<tr onclick="S.bt[${i}].open=!S.bt[${i}].open;paintView()">
-    <td>${esc(b.code)}</td><td>${b.kind}</td><td>${new Date(b.ts).toLocaleString([],{dateStyle:'short',timeStyle:'short'})}</td>
-    <td class="n">${money(b.total)}</td><td class="n">${b.chunks}</td><td>${esc(b.method)}</td><td>${badge(b.status)}</td><td>${acts(i,b.status)}</td>
-  </tr>${b.open?`<tr><td colspan="8" style="white-space:normal" class="mut">${esc(b.notes||b.reason||'No extra notes.')}</td></tr>`:''}`).join('')||'<tr><td colspan="8" class="mut">No requests yet.</td></tr>'}
-  </tbody></table></div></div>`;
-}
-
-function opts(list,v){return list.map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('')}
-function payout(){
-  const c=S.cfg;
-  return `<div class="g2">
-    <div class="panel"><h2>THRESHOLDS</h2>
-      <label>Min payout (TZS)</label><input id="cn" type="number" min="0" value="${c.min}">
-      <label>Max single transfer (TZS)</label><input id="cc" type="number" min="1" value="${c.cap}">
-      <p class="mut">Deposit commission rate is controlled by the API env. Saving here updates min/cap only.</p>
-      <button class="btn pri" onclick="saveCfg()">SAVE (PIN)</button>
-    </div>
-    <div class="panel"><h2>ROUTING</h2>
-      <label>Primary method</label><select id="primarym">${opts(METHODS,c.primary.m)}</select>
-      <label>Primary account</label><input id="primarya" value="${esc(c.primary.acc)}">
-      <label>Primary name</label><input id="primaryn" value="${esc(c.primary.name)}">
-      <label>Backup method</label><select id="backupm">${opts(METHODS,c.backup.m)}</select>
-      <label>Backup account</label><input id="backupa" value="${esc(c.backup.acc)}">
-      <label>Backup name</label><input id="backupn" value="${esc(c.backup.name)}">
-      <button class="btn pri" style="margin-top:10px" onclick="saveDest()">SAVE DESTINATIONS (PIN)</button>
-    </div>
-  </div>`;
-}
-function security(){
-  return `<div class="panel"><h2>SECURITY</h2>
-    <ul class="mut">
-      <li>ADMIN_PIN and webhook secrets never leave the Render Web Service.</li>
-      <li>Browser only talks to <code>${API}</code> over HTTPS with CORS.</li>
-      <li>Mode B: no automatic B2C payout — operator pays, then confirms PAID.</li>
-      <li>FX rates are display-only; ledger accounting stays in TZS.</li>
-    </ul>
-    <div class="row"><button class="btn" onclick="refresh(true)">SYNC NOW</button></div>
-  </div>`;
-}
-
-window.exp = (k)=>{
-  const f=filt().slice(0,1000);
-  const H2=['order_ref','gateway_tx_id','type','gross','rate','commission','batch','status'];
-  const R=t=>[t.order_ref,t.gateway_tx_id,t.type,t.gross,t.rate,t.commission,t.batch,t.cs==='—'?t.gw:t.cs];
-  const out=k==='csv'?[H2.join(','),...f.map(t=>R(t).join(','))].join('\n'):JSON.stringify(f.map(t=>Object.fromEntries(H2.map((h,i)=>[h,R(t)[i]]))),null,2);
-  modal(`<h3>EXPORT ${k.toUpperCase()}</h3><textarea id="ex" rows="12" readonly>${out.replace(/</g,'&lt;')}</textarea><div class="row" style="margin-top:8px"><button class="btn pri" onclick="$('ex').select();document.execCommand('copy');toast('Copied')">COPY</button><button class="btn" onclick="closeM()">CLOSE</button></div>`);
-};
-
-window.wd = ()=>{
-  const s=st(), c=S.cfg;
-  if (!s.p){ toast('No available PENDING balance'); return; }
-  const lbl=(d)=>`${d.m} ···${String(d.acc||'----').slice(-4)}`;
-  modal(`<h3>REQUEST WITHDRAWAL</h3>
-    <p>Available: <b>${money(s.p)}</b> (${s.pn} entries)</p>
-    <label>Destination</label>
-    <select id="rd"><option value="primary">Primary: ${esc(lbl(c.primary))}</option><option value="backup">Backup: ${esc(lbl(c.backup))}</option></select>
-    <label>ADMIN_PIN</label><input id="pin" type="password" inputmode="numeric" maxlength="12" placeholder="••••" autocomplete="off">
-    <p class="err" id="pe"></p>
-    <div class="row" style="margin-top:10px"><button class="btn" onclick="closeM()">CANCEL</button><button class="btn pri" onclick="rq()">SUBMIT</button></div>`);
-};
-window.rq = async ()=>{
-  const pin=$('pin').value, k=$('rd').value;
-  if (!pin){ $('pe').textContent='PIN required'; return; }
-  try{
-    await api('/api/batches/manual',{method:'POST',body:JSON.stringify({pin,destination:k})});
-    closeM(); toast('Withdrawal queued'); S.tab='batches'; await loadLive(); paintAll();
-  }catch(e){ $('pe').textContent=e.message; }
-};
-window.saveCfg = async ()=>{
-  const pin=await askPin('Save payout thresholds'); if(!pin) return;
-  S.cfg.min=Math.max(0,+$('cn').value); S.cfg.cap=Math.max(1,+$('cc').value);
-  try{
-    await api('/api/settings',{method:'PUT',body:JSON.stringify({pin,max_single_payout_tzs:S.cfg.cap,min_withdraw_tzs:S.cfg.min})});
-    toast('Settings saved'); await loadLive(); paintAll();
-  }catch(e){ toast(e.message); }
-};
-window.saveDest = async ()=>{
-  const pin=await askPin('Save payout destinations'); if(!pin) return;
-  for (const k of ['primary','backup']) S.cfg[k]={m:$(k+'m').value,acc:$(k+'a').value.trim(),name:$(k+'n').value.trim()};
-  try{
-    await api('/api/settings',{method:'PUT',body:JSON.stringify({
-      pin,
-      primary:{rail:'mobile_money',provider:S.cfg.primary.m,account_ref:S.cfg.primary.acc,account_name:S.cfg.primary.name},
-      backup:{rail:'lipa_namba',provider:S.cfg.backup.m,account_ref:S.cfg.backup.acc,account_name:S.cfg.backup.name}
-    })});
-    toast('Destinations saved'); await loadLive(); paintAll();
-  }catch(e){ toast(e.message); }
-};
-window.payM = (i)=>{
-  const b=S.bt[i];
-  modal(`<h3>MARK PAID · ${esc(b.code)}</h3><p class="mut">${money(b.total)} → ${esc(b.method)}</p>
-    <label>Payment reference</label><input id="pr" autocomplete="off">
-    <p class="err" id="pe"></p>
-    <div class="row" style="margin-top:10px"><button class="btn" onclick="closeM()">CANCEL</button><button class="btn pri" onclick="payOk(${i})">CONFIRM</button></div>`);
-};
-window.payOk = async (i)=>{
-  const ref=$('pr').value.trim(); if(!ref){ $('pe').textContent='Reference required'; return; }
-  const b=S.bt[i]; const pin=await askPin('Confirm PAID '+b.code); if(!pin) return;
-  try{
-    await api('/api/batches/'+encodeURIComponent(b.code)+'/settle',{method:'POST',body:JSON.stringify({pin,outcome:'PAID'})});
-    closeM(); toast('Marked PAID'); await loadLive(); paintAll();
-  }catch(e){ toast(e.message); }
-};
-window.failBatch = async (i)=>{
-  const b=S.bt[i]; const pin=await askPin('Mark FAILED '+b.code); if(!pin) return;
-  try{
-    await api('/api/batches/'+encodeURIComponent(b.code)+'/settle',{method:'POST',body:JSON.stringify({pin,outcome:'FAILED',failure_reason:'Marked failed by operator'})});
-    toast('Marked FAILED'); await loadLive(); paintAll();
-  }catch(e){ toast(e.message); }
-};
 
 async function loadLive(){
-  const t0=performance.now();
   const [ov, tx, bt, settings] = await Promise.all([
     api('/api/overview'),
     api('/api/transactions?limit=200'),
     api('/api/batches?limit=100'),
     api('/api/settings')
   ]);
-  S.latMs = Math.round(performance.now()-t0);
-  S.overview = ov;
-  S.tx = (tx.items||[]).map(mapTx);
-  S.bt = (bt.items||[]).map(mapBt);
-  const s = settings.settings||{};
-  if (s.primary){
+  S.overview=ov; S.tx=(tx.items||[]).map(mapTx); S.bt=(bt.items||[]).map(mapBt);
+  const s=settings.settings||{};
+  if(s.primary){
     S.cfg.primary={m:s.primary.provider||'M-Pesa',acc:s.primary.account_ref||'',name:s.primary.account_name||''};
-    S.cfg.backup={m:(s.backup&&s.backup.provider)||'Lipa Namba',acc:(s.backup&&s.backup.account_ref)||'',name:(s.backup&&s.backup.account_name)||''};
+    S.cfg.backup={m:s.backup?.provider||'Lipa Namba',acc:s.backup?.account_ref||'',name:s.backup?.account_name||''};
     S.cfg.cap=Number(s.max_single_payout_tzs||S.cfg.cap);
     S.cfg.min=Number(s.min_withdraw_tzs||S.cfg.min);
   }
   S.err='';
-  S.pulse.push(Math.min(100, 20+Math.random()*80));
-  if (S.pulse.length>24) S.pulse.shift();
 }
 
-function paintPulse(){
-  const host=$('pulseBars');
-  const vals=S.pulse.length?S.pulse:Array.from({length:16},()=>10+Math.random()*40);
-  const m=Math.max(1,...vals);
-  host.innerHTML = vals.map(v=>`<i style="height:${Math.max(8,(v/m)*100)}%"></i>`).join('');
+function animateBal(to){
+  const el=$('balMain');
+  const from = S.lastBal==null ? to : S.lastBal;
+  const delta = to - from;
+  if(S.hide){ el.textContent = money(to).replace(/[\d.,]+/g,'••••'); el.classList.add('hidden'); }
+  else {
+    el.classList.remove('hidden');
+    if(balAnim) cancelAnimationFrame(balAnim);
+    const start=performance.now(), dur=Math.min(900, 280+Math.abs(delta)*3);
+    const tick=(now)=>{
+      const t=Math.min(1,(now-start)/dur), e=1-Math.pow(1-t,3);
+      el.textContent = money(from+(to-from)*e);
+      if(t<1) balAnim=requestAnimationFrame(tick);
+      else { el.textContent=money(to); el.classList.add('pulse'); setTimeout(()=>el.classList.remove('pulse'),400); }
+    };
+    balAnim=requestAnimationFrame(tick);
+  }
+  if(delta>=50){
+    $('balDelta').className='delta up';
+    $('balDelta').textContent = `+ ${money(delta)} imeongezeka`;
+    beep(980,120); setTimeout(()=>beep(1240,160),110);
+  } else if(delta>0){
+    $('balDelta').className='delta up';
+    $('balDelta').textContent = `+ ${money(delta)}`;
+    beep(880,100);
+  } else if(delta<0){
+    $('balDelta').className='delta dn';
+    $('balDelta').textContent = `− ${money(Math.abs(delta))}`;
+  } else if(S.lastBal==null){
+    $('balDelta').className='delta';
+    $('balDelta').textContent = 'Salio limepakuliwa';
+  }
+  S.lastBal = to;
 }
 
 function paintChrome(){
   const s=st();
-  animateBalance(s.p);
-  $('balSub').textContent = `Queued ${money(s.b)} · Paid ${money(s.pd)} · In-flight ${fmtN(s.fl)} TZS gross`;
-  $('lat').textContent = S.latMs!=null ? (S.latMs+' ms') : '—';
-  $('linkChip').innerHTML = S.err
-    ? `<span class="live-dot" style="background:var(--er);box-shadow:0 0 10px var(--er);display:inline-block;margin-right:6px;vertical-align:middle"></span>ERR`
-    : `<span class="live-dot" style="display:inline-block;margin-right:6px;vertical-align:middle"></span>LIVE`;
-  $('linkChip').className = 'chip ' + (S.err?'bad':'ok');
-  renderKpi();
-  renderFx();
-  renderTicker();
-  paintPulse();
+  animateBal(s.p);
+  $('kpi').innerHTML = [
+    ['Leo', money(s.t24)],
+    ['Foleni', money(s.b)],
+    ['Tayari kulipwa', money(s.pd)],
+    ['Inasubiri', `${s.pn} rekodi`]
+  ].map(([k,v])=>`<div class="glass"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+  $('liveChip').textContent = S.err ? 'HITILAFU' : (S.lat!=null ? `${S.lat} ms` : 'LIVE');
+  $('liveChip').className = 'chip ' + (S.err?'bad':'ok');
+  $('syncAt').textContent = 'Sasisho · ' + new Date().toLocaleTimeString();
+  $('wdBtn').disabled = !(s.p>0);
+  $('eyeBtn').textContent = S.hide ? '🙈' : '👁';
 }
 
-function paintNav(){
-  $('nav').innerHTML = TABS.map(([id,label])=>`<button class="btn ${S.tab===id?'on':''}" onclick="S.tab='${id}';paintView()">${label}</button>`).join('');
+function badge(s){ return `<span class="b ${s}">${s}</span>`; }
+
+function viewHome(){
+  const s=st();
+  const recent = S.tx.slice(0,8);
+  return `<div class="glass panel">
+    <h2>MUHTASARI</h2>
+    <p class="mut">Salio linaloweza kutolewa: <b>${money(s.p)}</b>. Folio ina ${money(s.b)}. Bofya <b>TOA PESA SASA</b> chini — hautasubiri saa 12.</p>
+    <div class="row" style="margin-top:10px">
+      <button class="btn" onclick="S.tab='ledger';paint()">Rekodi</button>
+      <button class="btn" onclick="S.tab='queue';paint()">Foleni (${S.bt.filter(b=>['QUEUED','PROCESSING','FAILED'].includes(b.status)).length})</button>
+    </div>
+  </div>
+  <div class="glass panel">
+    <h2>MALIPO YA KARIBUNI</h2>
+    <div class="tw"><table><thead><tr><th>Wakati</th><th>Kiasi</th><th class="n">Commission</th><th>Hali</th></tr></thead>
+    <tbody>${recent.map(t=>`<tr>
+      <td>${new Date(t.ts).toLocaleString([],{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'short'})}</td>
+      <td>${fmtN(t.gross)} TZS</td>
+      <td class="n">${money(t.commission)}</td>
+      <td>${t.commission?badge(t.cs):badge(t.gw)}</td>
+    </tr>`).join('') || '<tr><td colspan="4" class="mut">Bado hakuna malipo.</td></tr>'}
+    </tbody></table></div>
+  </div>`;
 }
-function paintView(){
-  paintNav();
-  const map={overview,ledger,batches,payout,security};
+
+function viewLedger(){
+  const rows = S.tx.slice(0,100).map(t=>`<tr>
+    <td>${new Date(t.ts).toLocaleString([],{dateStyle:'short',timeStyle:'short'})}</td>
+    <td>${esc(t.order_ref)}</td>
+    <td class="n">${fmtN(t.gross)}</td>
+    <td class="n">${money(t.commission)}</td>
+    <td>${t.commission?badge(t.cs):badge(t.gw)}</td>
+  </tr>`).join('') || '<tr><td colspan="5" class="mut">Hakuna rekodi.</td></tr>';
+  return `<div class="glass panel"><h2>REKODI</h2>
+    <div class="tw"><table><thead><tr><th>Wakati</th><th>Order</th><th class="n">Gross</th><th class="n">Commission</th><th>Hali</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+}
+
+function viewQueue(){
+  const open = S.bt.filter(b=>['QUEUED','PROCESSING','FAILED'].includes(b.status));
+  return `<div class="glass panel"><h2>FOLENI YA KUTOA (${open.length})</h2>
+  <p class="mut">Baada ya kutuma hela kwa mkono, bofya <b>LIPWA</b> na weka reference.</p>
+  <div class="tw"><table><thead><tr><th>Code</th><th class="n">Kiasi</th><th>Hali</th><th></th></tr></thead>
+  <tbody>${S.bt.map((b,i)=>`<tr>
+    <td>${esc(b.code)}</td><td class="n">${money(b.total)}</td><td>${badge(b.status)}</td>
+    <td>${(['QUEUED','PROCESSING'].includes(b.status))?`<button class="btn pri" onclick="payM(${i})">LIPWA</button> <button class="btn" onclick="failBatch(${i})">FAIL</button>`:'—'}</td>
+  </tr>`).join('')||'<tr><td colspan="4" class="mut">Folio tupu.</td></tr>'}
+  </tbody></table></div></div>`;
+}
+
+function viewRules(){
+  const c=S.cfg;
+  return `<div class="glass panel"><h2>MIPANGILIO</h2>
+    <label>Kiwango cha chini cha kutoa (TZS)</label><input id="cn" type="number" value="${c.min}">
+    <label>Kiwango cha juu kwa transfer moja (TZS)</label><input id="cc" type="number" value="${c.cap}">
+    <button class="btn pri" style="margin-top:10px" onclick="saveCfg()">Hifadhi (PIN)</button>
+  </div>
+  <div class="glass panel"><h2>AKAUNTI YA KUPOKEA</h2>
+    <label>Njia kuu</label><input id="primarym" value="${esc(c.primary.m)}">
+    <label>Namba</label><input id="primarya" value="${esc(c.primary.acc)}">
+    <label>Jina</label><input id="primaryn" value="${esc(c.primary.name)}">
+    <button class="btn pri" style="margin-top:10px" onclick="saveDest()">Hifadhi akaunti (PIN)</button>
+  </div>`;
+}
+
+function paint(){
+  if(!S.unlocked) return;
+  $('tabs').innerHTML = TABS.map(([id,label])=>`<button class="btn ${S.tab===id?'on':''}" onclick="S.tab='${id}';paint()">${label}</button>`).join('');
+  const map={home:viewHome, ledger:viewLedger, queue:viewQueue, rules:viewRules};
   $('view').innerHTML = map[S.tab]();
+  paintChrome();
 }
-function paintAll(){ paintChrome(); paintView(); }
-window.paintView = paintView;
-window.paintAll = paintAll;
+window.paint = paint;
 
-window.refresh = async (manual)=>{
-  if (S.loading) return;
+window.setCurrency = (code)=>{ S.display=code; try{localStorage.setItem('neon-cur',code)}catch{}; paintChrome(); };
+window.toggleHide = ()=>{ S.hide=!S.hide; try{localStorage.setItem('neon-hide', S.hide?'1':'0')}catch{}; paintChrome(); };
+window.toggleSound = ()=>{ S.sound=!S.sound; $('soundChip').textContent = S.sound?'🔊 ON':'🔇 OFF'; try{localStorage.setItem('neon-sound', S.sound?'1':'0')}catch{}; };
+
+async function refresh(manual){
+  if(S.loading || !S.unlocked) return;
   S.loading=true;
-  $('btnRefresh').disabled=true;
   try{
     await loadLive();
-    if (manual) toast('Ledger synced · '+S.latMs+'ms');
-    paintAll();
+    if(manual) toast('Imesasishwa');
+    paint();
   }catch(e){
-    S.err=e.message;
-    toast('Sync failed: '+e.message);
-    paintChrome();
-  }finally{
-    S.loading=false;
-    $('btnRefresh').disabled=false;
+    S.err=e.message; toast(e.message); paintChrome();
+  }finally{ S.loading=false; }
+}
+window.refresh = refresh;
+
+function askPin(msg){
+  return new Promise((r)=>{
+    PR=r;
+    modal(`<h3 style="margin:0 0 8px;font:800 16px Orbitron,sans-serif">Thibitisha PIN</h3>
+      <p class="mut">${esc(msg)}</p>
+      <input id="pin" type="password" inputmode="numeric" maxlength="12" placeholder="••••" autocomplete="off">
+      <p class="err" id="pe"></p>
+      <div class="row" style="margin-top:12px;justify-content:flex-end">
+        <button class="btn" onclick="PC(false)">Ghairi</button>
+        <button class="btn pri" onclick="PC(true)">Sawa</button>
+      </div>`);
+    $('pin').focus();
+  });
+}
+window.PC = (ok)=>{
+  if(!ok){ closeM(); PR(false); return; }
+  const p=$('pin').value; if(!p){ $('pe').textContent='Weka PIN'; return; }
+  closeM(); PR(p);
+};
+
+window.wd = async ()=>{
+  const s=st();
+  if(!(s.p>0)){ toast('Hakuna salio la kutoa'); return; }
+  const lbl=(d)=>`${d.m||'—'} ···${String(d.acc||'----').slice(-4)}`;
+  modal(`<h3 style="margin:0 0 8px;font:800 16px Orbitron,sans-serif">Toa pesa sasa</h3>
+    <p>Salio: <b>${money(s.p)}</b></p>
+    <label>Akaunti</label>
+    <select id="rd"><option value="primary">Kuu: ${esc(lbl(S.cfg.primary))}</option><option value="backup">Mbadala: ${esc(lbl(S.cfg.backup))}</option></select>
+    <label>PIN</label><input id="pin" type="password" inputmode="numeric" maxlength="12" placeholder="••••">
+    <p class="err" id="pe"></p>
+    <div class="row" style="margin-top:12px;justify-content:flex-end">
+      <button class="btn" onclick="closeM()">Ghairi</button>
+      <button class="btn pri" onclick="rq()">Tuma ombi</button>
+    </div>`);
+};
+window.rq = async ()=>{
+  const pin=$('pin').value, k=$('rd').value;
+  if(!pin){ $('pe').textContent='Weka PIN'; return; }
+  try{
+    await api('/api/batches/manual',{method:'POST',body:JSON.stringify({pin,destination:k})});
+    closeM(); toast('Ombi limetumwa · foleni'); S.tab='queue'; await loadLive(); paint();
+  }catch(e){ $('pe').textContent=e.message; }
+};
+
+window.saveCfg = async ()=>{
+  const pin=await askPin('Hifadhi mipangilio'); if(!pin) return;
+  S.cfg.min=Math.max(0,+$('cn').value); S.cfg.cap=Math.max(1,+$('cc').value);
+  try{
+    await api('/api/settings',{method:'PUT',body:JSON.stringify({pin,max_single_payout_tzs:S.cfg.cap,min_withdraw_tzs:S.cfg.min})});
+    toast('Imehifadhiwa'); await loadLive(); paint();
+  }catch(e){ toast(e.message); }
+};
+window.saveDest = async ()=>{
+  const pin=await askPin('Hifadhi akaunti'); if(!pin) return;
+  S.cfg.primary={m:$('primarym').value,acc:$('primarya').value.trim(),name:$('primaryn').value.trim()};
+  try{
+    await api('/api/settings',{method:'PUT',body:JSON.stringify({
+      pin,
+      primary:{rail:'mobile_money',provider:S.cfg.primary.m,account_ref:S.cfg.primary.acc,account_name:S.cfg.primary.name}
+    })});
+    toast('Akaunti imehifadhiwa'); await loadLive(); paint();
+  }catch(e){ toast(e.message); }
+};
+window.payM = (i)=>{
+  const b=S.bt[i];
+  modal(`<h3 style="margin:0 0 8px;font:800 16px Orbitron,sans-serif">Thibitisha lipwa</h3>
+    <p class="mut">${money(b.total)} · ${esc(b.code)}</p>
+    <label>Reference ya malipo</label><input id="pr" autocomplete="off">
+    <p class="err" id="pe"></p>
+    <div class="row" style="margin-top:12px;justify-content:flex-end">
+      <button class="btn" onclick="closeM()">Ghairi</button>
+      <button class="btn pri" onclick="payOk(${i})">Thibitisha</button>
+    </div>`);
+};
+window.payOk = async (i)=>{
+  const ref=$('pr').value.trim(); if(!ref){ $('pe').textContent='Weka reference'; return; }
+  const b=S.bt[i]; const pin=await askPin('Thibitisha LIPWA'); if(!pin) return;
+  try{
+    await api('/api/batches/'+encodeURIComponent(b.code)+'/settle',{method:'POST',body:JSON.stringify({pin,outcome:'PAID'})});
+    closeM(); toast('Imethibitishwa LIPWA'); await loadLive(); paint();
+  }catch(e){ toast(e.message); }
+};
+window.failBatch = async (i)=>{
+  const b=S.bt[i]; const pin=await askPin('Weka FAIL'); if(!pin) return;
+  try{
+    await api('/api/batches/'+encodeURIComponent(b.code)+'/settle',{method:'POST',body:JSON.stringify({pin,outcome:'FAILED',failure_reason:'Operator fail'})});
+    toast('FAIL'); await loadLive(); paint();
+  }catch(e){ toast(e.message); }
+};
+
+window.unlockWithPin = async ()=>{
+  const pin=$('unlockPin').value;
+  if(!pin){ $('unlockErr').textContent='Weka PIN'; return; }
+  try{
+    await api('/api/auth/verify-pin',{method:'POST',body:JSON.stringify({pin})});
+    S.unlocked=true;
+    try{ sessionStorage.setItem('neon-unlocked','1'); }catch{}
+    $('lockGate').hidden=true; $('app').hidden=false; $('dock').hidden=false;
+    await refresh(false);
+    startAutoRefresh();
+    toast('Karibu');
+  }catch(e){
+    $('unlockErr').textContent = e.message || 'PIN si sahihi';
+    beep(220,200);
   }
 };
 
-// Lock pinch-zoom / iOS gesture zoom without breaking buttons.
-['gesturestart','gesturechange','gestureend'].forEach((ev)=>{
-  document.addEventListener(ev, (e)=>e.preventDefault(), {passive:false});
-});
-let lastTouchEnd=0;
-document.addEventListener('touchend', (e)=>{
-  const now=Date.now();
-  if (now-lastTouchEnd<=300) e.preventDefault();
-  lastTouchEnd=now;
-}, {passive:false});
+function startAutoRefresh(){
+  clearInterval(refreshTimer);
+  refreshTimer = setInterval(()=>refresh(false), 2000);
+}
 
-// boot
+function finishBoot(){
+  $('boot').classList.add('hide');
+  setTimeout(()=>{$('boot').style.display='none';},700);
+  let unlocked=false;
+  try{ unlocked = sessionStorage.getItem('neon-unlocked')==='1'; }catch{}
+  if(unlocked){
+    S.unlocked=true; $('app').hidden=false; $('dock').hidden=false;
+    refresh(false).then(startAutoRefresh);
+  } else {
+    $('lockGate').hidden=false;
+    setTimeout(()=>$('unlockPin')?.focus(), 100);
+  }
+}
+
+// zoom lock helpers
+['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
+let lastTouchEnd=0;
+document.addEventListener('touchend',(e)=>{ const now=Date.now(); if(now-lastTouchEnd<=300) e.preventDefault(); lastTouchEnd=now; },{passive:false});
+
 try{ const c=localStorage.getItem('neon-cur'); if(c) S.display=c; }catch{}
-buildRatesFromUsdTable(FALLBACK_USD);
-paintNav();
-$('view').innerHTML = `<div class="panel"><div class="skeleton"></div><div class="skeleton" style="margin-top:10px;width:70%"></div></div>`;
-paintPulse();
+try{ S.hide = localStorage.getItem('neon-hide')==='1'; }catch{}
+try{ S.sound = localStorage.getItem('neon-sound')!=='0'; }catch{}
+$('soundChip').textContent = S.sound?'🔊 ON':'🔇 OFF';
+
 loadFx();
-refresh(false);
-setInterval(()=>{$('cd').textContent=cd()}, 250);
-setInterval(()=>refresh(false), 30000);
-// soft FX refresh hourly
-setInterval(loadFx, 55*60*1000);
+setTimeout(finishBoot, 2200);
+$('unlockPin')?.addEventListener('keydown', (e)=>{ if(e.key==='Enter') unlockWithPin(); });
 })();
 </script>
 </body>
